@@ -219,7 +219,7 @@ function setupCommandPalette() {
       link.hidden = !terms.every((term) => haystack.includes(term));
     });
     const total = links.filter((link) => !link.hidden).length;
-    count.textContent = total + " 个应用入口";
+    count.textContent = total + " 个项目入口";
     empty.hidden = total !== 0;
   }
   function open() {

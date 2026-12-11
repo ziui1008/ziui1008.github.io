@@ -177,8 +177,9 @@ a.launch-item, .launch-item summary { display: grid; grid-template-columns: 52px
 .edition-menu a:hover { color: var(--action); }
 
 /* Quiet editorial rows give projects more room than a uniform card grid. */
-.projects-section, .tools-section, .about-section { position: relative; padding: 88px var(--gutter); }
-.projects-section { background: var(--panel); }
+.projects-section, .opensource-section, .tools-section, .about-section { position: relative; padding: 88px var(--gutter); }
+.opensource-section { background: var(--panel); }
+.projects-section { background: var(--bg); border-top: 1px solid var(--line); }
 .section-heading, .tools-heading { display: grid; grid-template-columns: 1fr auto; gap: 12px 24px; align-items: end; margin-bottom: 48px; }
 .section-heading .section-label, .tools-heading .section-label { grid-column: 1 / -1; margin: 0; }
 .section-heading h2, .tools-heading h2 { margin: 0; font-size: clamp(34px, 4vw, 48px); }
@@ -201,10 +202,26 @@ a.launch-item, .launch-item summary { display: grid; grid-template-columns: 52px
 .hajimi-orbit { position: absolute; width: 92px; height: 92px; border: 1px solid rgb(138 105 16 / 26%); background: rgb(255 255 255 / 20%); border-radius: 24px; }
 .orbit-one { transform: translate(-22px, -12px) rotate(-14deg); }
 .orbit-two { transform: translate(22px, 12px) rotate(14deg); }
+.project-visual-dsh { background: linear-gradient(145deg, #dffef0, var(--mint)); }
+.project-visual-dsh strong { z-index: 1; font-size: 36px; line-height: .95; letter-spacing: -.05em; text-align: center; }
+.dsh-bubble { position: absolute; border-radius: 26px; border: 1px solid rgb(18 110 74 / 18%); background: rgb(255 255 255 / 32%); }
+.dsh-bubble-a { width: 112px; height: 74px; transform: translate(-24px, -16px) rotate(-8deg); }
+.dsh-bubble-b { width: 96px; height: 64px; transform: translate(28px, 20px) rotate(10deg); }
+.project-visual-bridge { background: linear-gradient(145deg, #e5efff, #bed7ff); }
+.project-visual-bridge strong { z-index: 1; font-size: 30px; line-height: 1; letter-spacing: -.04em; text-align: center; }
+.bridge-ring { position: absolute; width: 132px; height: 84px; border: 1.5px dashed rgb(32 82 160 / 28%); border-radius: 999px; transform: rotate(-16deg); }
+.project-visual-zusic { background: linear-gradient(145deg, #ffe5db, #ffbfaa); }
+.project-visual-zusic strong { z-index: 1; font-size: 36px; line-height: 1; letter-spacing: -.05em; }
+.zusic-bar { position: absolute; width: 12px; border-radius: 999px; background: rgb(165 56 28 / 18%); }
+.zusic-bar-1 { height: 52px; transform: translate(-54px, 14px); }
+.zusic-bar-2 { height: 84px; transform: translate(-34px, -4px); }
+.zusic-bar-3 { height: 66px; transform: translate(38px, 8px); }
+.zusic-bar-4 { height: 96px; transform: translate(58px, -10px); }
 .project-title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
 .project-title-line h3 { margin: 0; font-size: 28px; }
 .live-pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; color: var(--muted); font-size: 10px; }
 .live-pill i { width: 5px; height: 5px; border-radius: 50%; background: #20994c; }
+.oss-pill i { background: var(--action); }
 .project-copy > p { font-size: 15px; line-height: 1.8; color: var(--muted); margin-bottom: 0; }
 .project-meta { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 16px 0 0; list-style: none; }
 .project-meta li { background: var(--soft); padding: 4px 10px; border-radius: 999px; color: var(--muted); font-size: 11px; }
@@ -213,7 +230,7 @@ a.launch-item, .launch-item summary { display: grid; grid-template-columns: 52px
 .project-open:hover, .project-editions a:hover { text-decoration: underline; }
 
 /* Utilities and studio information */
-.tools-section { background: var(--bg); }
+.tools-section { background: var(--panel); border-top: 1px solid var(--line); }
 .tool-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel); }
 .tool-cell { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 24px; min-width: 0; border: 0; border-right: 1px solid var(--line); background: transparent; text-align: left; }
 .tool-cell:last-child { border-right: 0; }
@@ -227,18 +244,19 @@ a.launch-item, .launch-item summary { display: grid; grid-template-columns: 52px
 .hajimi-tool-icon { color: #192331; background: var(--yellow); font-size: 12px; }
 .bilibili-tool-icon { color: #ff0060; background: var(--pink); font-size: 16px; }
 .search-tool-icon::before { content: "⌕"; font-size: 28px; line-height: 1; }
-.about-section { display: grid; grid-template-columns: 180px minmax(0, 1fr) 230px; gap: 56px; align-items: center; border-top: 1px solid var(--line); background: var(--panel); }
-.about-mark { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 30%; border: 1px solid var(--line); background: linear-gradient(135deg, rgb(179 255 217 / 22%), transparent), var(--bg); }
+.about-section { display: grid; grid-template-columns: 180px minmax(0, 1fr) 260px; gap: 56px; align-items: center; border-top: 1px solid var(--line); background: var(--bg); }
+.about-mark { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 30%; border: 1px solid var(--line); background: linear-gradient(135deg, rgb(179 255 217 / 22%), transparent), var(--panel); }
 .about-logo { width: 92%; height: 92%; }
 .about-copy h2 { font-size: 30px; line-height: 1.35; margin-bottom: 16px; }
 .about-copy > p:not(.section-label) { margin-bottom: 16px; color: var(--muted); font-size: 15px; line-height: 1.8; }
+.about-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .text-link { display: inline-flex; align-items: center; min-height: 44px; gap: 12px; color: var(--action); font-size: 14px; }
 .text-link:hover { text-decoration: underline; }
 .about-facts div { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); min-height: 60px; }
 .about-facts span { font: 11px "SFMono-Regular", Consolas, monospace; color: var(--muted); }
 .about-facts strong, .about-facts a { font-size: 13px; }
 .about-facts a { display: inline-flex; align-items: center; min-height: 44px; color: var(--action); }
-.site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 40px var(--gutter); border-top: 1px solid var(--line); background: var(--bg); }
+.site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 40px var(--gutter); border-top: 1px solid var(--line); background: var(--panel); }
 .site-footer > div { display: grid; gap: 4px; }
 .site-footer strong { font-size: 14px; }
 .site-footer span, .site-footer p, .site-footer a { font-size: 12px; color: var(--muted); }
@@ -274,6 +292,9 @@ a.launch-item, .launch-item summary { display: grid; grid-template-columns: 52px
 .command-results a:hover, .command-results a:focus { background: var(--soft); }
 .command-icon { width: 44px; height: 44px; font-size: 21px; border-radius: 14px; }
 .command-icon.hajimi-glyph { font-size: 12px; }
+.dsh-glyph { background: linear-gradient(145deg, #dffef0, var(--mint)); font-size: 13px; }
+.bridge-glyph { background: linear-gradient(145deg, #e5efff, #bed7ff); font-size: 12px; }
+.zusic-glyph { background: linear-gradient(145deg, #ffe5db, #ffbfaa); font-size: 19px; }
 .command-results a > span:nth-child(2) { display: grid; gap: 3px; }
 .command-results strong { font-size: 15px; }
 .command-results small { color: var(--muted); font-size: 12px; }
@@ -346,7 +367,7 @@ a.launch-item, .launch-item summary { display: grid; grid-template-columns: 52px
   .launch-glyph { width: 44px; height: 44px; }
   .launch-info strong { font-size: 15px; }
   .launch-info small { font-size: 12px; }
-  .projects-section, .tools-section, .about-section { padding-block: 56px; }
+  .projects-section, .opensource-section, .tools-section, .about-section { padding-block: 56px; }
   .section-heading, .tools-heading { margin-bottom: 28px; gap: 12px; }
   .section-heading h2, .tools-heading h2 { font-size: 34px; }
   .section-heading > p:last-child, .tools-heading > p:last-child { font-size: 14px; }
