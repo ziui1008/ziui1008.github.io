@@ -83,6 +83,9 @@
     .a1 { width: 420px; height: 420px; top: -160px; left: -120px; background: #b3e0ff; }
     .a2 { width: 360px; height: 360px; top: 10%; right: -160px; background: #ffb3d9; opacity: .42; }
     .a3 { width: 380px; height: 380px; bottom: -180px; left: 20%; background: #b3ffd9; opacity: .48; }
+    body.over .a1 { background: #ffb0a8; }
+    body.over .a2 { background: #ffc58f; }
+    body.over .a3 { background: #ffbcbc; }
     @media (prefers-color-scheme: dark) {
       .aurora { opacity: .2; }
       .a2 { opacity: .14; }
@@ -176,6 +179,18 @@
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       .card, .refresh { background: var(--soft); }
     }
+    .card.over {
+      border-color: rgb(255 69 58 / 32%);
+      background: linear-gradient(160deg, rgb(255 255 255 / 86%), rgb(255 238 236 / 80%));
+      box-shadow: 0 28px 70px rgb(198 40 40 / 16%);
+    }
+    @media (prefers-color-scheme: dark) {
+      .card.over {
+        border-color: rgb(255 105 97 / 42%);
+        background: linear-gradient(160deg, rgb(48 29 31 / 88%), rgb(30 32 37 / 82%));
+        box-shadow: 0 28px 70px rgb(0 0 0 / 50%);
+      }
+    }
 
     .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
     .eyebrow {
@@ -196,6 +211,13 @@
       font-weight: 600;
       letter-spacing: .02em;
       white-space: nowrap;
+    }
+    .badge.over {
+      background: rgb(255 59 48 / 14%);
+      color: #c62828;
+    }
+    @media (prefers-color-scheme: dark) {
+      .badge.over { background: rgb(255 69 58 / 18%); color: #ff8a80; }
     }
 
     .ring-wrap {
@@ -221,6 +243,11 @@
     .ring.low .ring-stop { stop-color: #ff9f0a; }
     .ring.empty .ring-fill { stroke: #ff453a; }
     .ring.empty .ring-stop { stop-color: #ff453a; }
+    .ring.over .ring-fill {
+      stroke: url(#ringOverGrad);
+      filter: drop-shadow(0 0 7px rgb(255 69 58 / 45%));
+    }
+    .ring.over .ring-over-stop { stop-color: #ff453a; }
     .ring-center {
       position: absolute;
       inset: 0;
@@ -247,6 +274,10 @@
     .big #remaining { font-size: clamp(44px, 13vw, 56px); }
     .big .unit { font-size: 17px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
     .ring-sub { margin: 9px 0 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .card.over .big #remaining { color: #d92d20; }
+    @media (prefers-color-scheme: dark) {
+      .card.over .big #remaining { color: #ff8a80; }
+    }
 
     .bar {
       display: flex;
@@ -261,6 +292,11 @@
     .bar-used { background: linear-gradient(90deg, #ffb340, #ff8a3d); width: 0; }
     .bar-rest { background: linear-gradient(90deg, var(--ring-a), var(--ring-b)); flex: 1; }
     .bar.low .bar-rest { background: #ff9f0a; flex: none; width: 0; }
+    .bar.over .bar-used {
+      background: linear-gradient(90deg, #ff453a, #ff9f0a);
+      width: 100% !important;
+    }
+    .bar.over .bar-rest { display: none; }
 
     .legend {
       display: flex;
@@ -291,6 +327,9 @@
       text-align: center;
       min-width: 0;
     }
+    .card.over .stats > div { background: rgb(255 59 48 / 8%); }
+    .card.over .legend .dot.used { background: #ff9f0a; }
+    .card.over .legend .dot.rest { background: #ff453a; }
     @supports not (color: color-mix(in srgb, red 50%, blue)) {
       .stats > div { background: var(--soft); }
     }
@@ -347,6 +386,67 @@
     }
     .dotsep { opacity: .55; }
 
+    .fee {
+      margin-top: 14px;
+      padding: 18px 20px 16px;
+      border-radius: 24px;
+      border: 1px solid rgb(255 69 58 / 26%);
+      background: rgb(255 245 244 / 82%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(20px) saturate(160%);
+      color: #7a1a14;
+      box-shadow: 0 14px 34px rgb(198 40 40 / 10%);
+    }
+    .fee[hidden] { display: none; }
+    @media (prefers-color-scheme: dark) {
+      .fee {
+        border-color: rgb(255 105 97 / 30%);
+        background: rgb(48 29 31 / 78%);
+        color: #ffd7d3;
+        box-shadow: 0 14px 34px rgb(0 0 0 / 30%);
+      }
+    }
+    .fee-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .fee-title { font-weight: 700; color: #c62828; letter-spacing: .02em; }
+    .fee-top .fee-rate { color: #8a3b36; font-variant-numeric: tabular-nums; }
+    @media (prefers-color-scheme: dark) {
+      .fee-title { color: #ff8a80; }
+      .fee-top .fee-rate { color: #f0aba4; }
+    }
+    .fee-total {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .fee-total > span { font-size: 13px; color: #8a3b36; }
+    @media (prefers-color-scheme: dark) {
+      .fee-total > span { color: #f0aba4; }
+    }
+    .fee-total strong {
+      font-size: 30px;
+      font-weight: 750;
+      line-height: 1.25;
+      letter-spacing: -.03em;
+      color: #d92d20;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (prefers-color-scheme: dark) {
+      .fee-total strong { color: #ff8a80; }
+    }
+    .fee-note { margin: 6px 0 0; font-size: 11.5px; line-height: 1.5; color: #9a4b44; }
+    @media (prefers-color-scheme: dark) {
+      .fee-note { color: #d99a94; }
+    }
+
     .foot {
       margin-top: 18px;
       text-align: center;
@@ -360,6 +460,8 @@
       .foot a { border-bottom-color: var(--line); }
     }
     .foot a:hover { color: var(--ink); }
+    .foot .tariff { color: var(--muted); }
+    .foot .tariff b { color: var(--ink); font-weight: 600; }
 
     @media (max-width: 360px) {
       .card { padding: 20px 15px 17px; border-radius: 26px; }
@@ -404,12 +506,16 @@
               <stop class="ring-stop" offset="0%" stop-color="#30d158"/>
               <stop class="ring-stop" offset="100%" stop-color="#0a84ff"/>
             </linearGradient>
+            <linearGradient id="ringOverGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop class="ring-over-stop" offset="0%" stop-color="#ff453a"/>
+              <stop class="ring-over-stop" offset="100%" stop-color="#ff9f0a"/>
+            </linearGradient>
           </defs>
           <circle class="ring-track" cx="100" cy="100" r="86"/>
           <circle class="ring-fill" id="ringFill" cx="100" cy="100" r="86"/>
         </svg>
         <div class="ring-center">
-          <p class="ring-label">剩余流量</p>
+          <p class="ring-label" id="ringLabel">剩余流量</p>
           <p class="big" aria-live="polite"><span id="remaining">—</span><span class="unit">GB</span></p>
           <p class="ring-sub" id="remainingPct">剩余 —%</p>
         </div>
@@ -439,7 +545,20 @@
       </div>
     </section>
 
+    <section class="fee" id="feeBox" aria-live="polite" hidden>
+      <div class="fee-top">
+        <span class="fee-title">已超出免费额度</span>
+        <span class="fee-rate">超出 <b id="feeOverGB">0.00</b> GB × ¥<span id="feePrice">0.80</span>/GB</span>
+      </div>
+      <div class="fee-total">
+        <span>预计超额费用</span>
+        <strong>¥<span id="feeCNY">0.00</span></strong>
+      </div>
+      <p class="fee-note">按 0.80 元/GB 估算，实际账单以阿里云为准。</p>
+    </section>
+
     <footer class="foot">
+      <p class="tariff">超出免费额度部分按 <b>¥<span id="priceFoot">0.80</span>/GB</b> 计费</p>
       <p>每 10 分钟云端自动同步，页面每 60 秒刷新一次</p>
       <p><a href="https://cdt.console.aliyun.com/overview" target="_blank" rel="noopener noreferrer">阿里云 CDT 控制台 ↗</a><span class="dotsep"> · </span><a href="./">ZIUI Tech</a></p>
     </footer>
@@ -452,12 +571,16 @@
       const RING_C = 2 * Math.PI * 86;
       const AUTO_MS = 60000;
       const STALE_MS = 45 * 60 * 1000;
+      const DEFAULT_PRICE_PER_GB = 0.8;
+      const GIB = 1024 * 1024 * 1024;
 
       const el = {
         refreshBtn: $('refreshBtn'),
+        card: document.querySelector('.card'),
         monthBadge: $('monthBadge'),
         ring: $('ring'),
         ringFill: $('ringFill'),
+        ringLabel: $('ringLabel'),
         remaining: $('remaining'),
         remainingPct: $('remainingPct'),
         bar: $('bar'),
@@ -472,6 +595,11 @@
         pulse: $('pulse'),
         updated: $('updated'),
         age: $('age'),
+        feeBox: $('feeBox'),
+        feeOverGB: $('feeOverGB'),
+        feePrice: $('feePrice'),
+        feeCNY: $('feeCNY'),
+        priceFoot: $('priceFoot'),
       };
 
       let lastData = null;
@@ -481,6 +609,17 @@
 
       const pad2 = (n) => String(n).padStart(2, '0');
       const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+      const fmtGB = (n) => {
+        const abs = Math.abs(n);
+        return abs > 0 && abs < 0.01 ? n.toFixed(3) : n.toFixed(2);
+      };
+      const fmtMoney = (n) => {
+        if (!Number.isFinite(n)) return '—';
+        if (n > 0 && n < 0.0001) return '<0.0001';
+        if (n > 0 && n < 0.01) return n.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+        return n.toFixed(2);
+      };
+      const fmtPrice = (n) => (Number.isInteger(n * 100) ? n.toFixed(2) : String(Number(n.toFixed(4))));
 
       function fmtTime(iso) {
         const d = new Date(iso);
@@ -534,42 +673,83 @@
         const remaining = Number(data.remainingGB);
         const used = Number(data.usedGB);
         const quota = Number(data.quotaGB);
+        const pricePerGB = Number.isFinite(Number(data.pricePerGB)) && Number(data.pricePerGB) > 0
+          ? Number(data.pricePerGB)
+          : DEFAULT_PRICE_PER_GB;
+        const usedBytes = Number(data.usedBytes);
+        const quotaBytes = quota * GIB;
+        const isOver = Number.isFinite(usedBytes) ? usedBytes > quotaBytes : used > quota;
+        const overGB = isOver
+          ? (Number.isFinite(usedBytes) ? (usedBytes - quotaBytes) / GIB : Math.max(0, used - quota))
+          : 0;
+        const fee = overGB * pricePerGB;
         const remainPct = clamp(Number(data.remainingPercent ?? (quota > 0 ? (remaining / quota) * 100 : 0)), 0, 100);
-        const usedPct = Number(data.usedPercent ?? (quota > 0 ? (used / quota) * 100 : 0));
+        const usedPct = isOver
+          ? (quota > 0 ? (used / quota) * 100 : 0)
+          : Number(data.usedPercent ?? (quota > 0 ? (used / quota) * 100 : 0));
 
-        el.remaining.textContent = remaining.toFixed(2);
-        el.remainingPct.textContent = `剩余 ${Math.round(remainPct)}% · 额度 ${quota} GB`;
+        document.body.classList.toggle('over', isOver);
+        el.card.classList.toggle('over', isOver);
+        el.monthBadge.classList.toggle('over', isOver);
+
+        el.ringLabel.textContent = isOver ? '已超出流量' : '剩余流量';
+        el.remaining.textContent = fmtGB(isOver ? -overGB : remaining);
+        el.remainingPct.textContent = isOver
+          ? `已超出 ${fmtGB(overGB)} GB · 额度 ${fmtGB(quota)} GB`
+          : `剩余 ${Math.round(remainPct)}% · 额度 ${quota} GB`;
         el.used.textContent = used.toFixed(2);
         el.usedSmall.textContent = `${used.toFixed(2)} GB`;
-        el.remainSmall.textContent = `${remaining.toFixed(2)} GB`;
+        el.remainSmall.textContent = isOver ? `已超出 ${fmtGB(overGB)} GB` : `${remaining.toFixed(2)} GB`;
         el.usedPct.textContent = String(Math.round(usedPct));
         el.quota.textContent = String(quota);
 
         const m = /^(\d{4})-(\d{2})$/.exec(String(data.month || ''));
         if (m) {
-          el.monthBadge.textContent = `${m[2]} 月`;
+          el.monthBadge.textContent = isOver ? `${m[2]} 月 · 已超额` : `${m[2]} 月`;
           el.monthBadge.title = `${m[1]} 年 ${m[2]} 月`;
         } else {
-          el.monthBadge.textContent = '本月';
+          el.monthBadge.textContent = isOver ? '已超额' : '本月';
         }
 
         el.ring.style.strokeDasharray = String(RING_C);
-        el.ringFill.style.strokeDashoffset = String(RING_C * (1 - remainPct / 100));
-        el.ring.setAttribute('aria-valuenow', String(Math.round(remainPct)));
-        el.ring.classList.toggle('low', remainPct > 0 && remainPct < 20);
-        el.ring.classList.toggle('empty', remaining <= 0);
+        if (isOver) {
+          el.ringFill.style.strokeDashoffset = '0';
+          el.ring.setAttribute('aria-valuenow', '100');
+          el.ring.setAttribute('aria-label', '已超出免费流量');
+        } else {
+          el.ringFill.style.strokeDashoffset = String(RING_C * (1 - remainPct / 100));
+          el.ring.setAttribute('aria-valuenow', String(Math.round(remainPct)));
+          el.ring.setAttribute('aria-label', '剩余流量比例');
+        }
+        el.ring.classList.toggle('low', !isOver && remainPct > 0 && remainPct < 20);
+        el.ring.classList.toggle('empty', !isOver && remaining <= 0);
+        el.ring.classList.toggle('over', isOver);
 
         const usedWidth = clamp(usedPct, 0, 100);
-        el.barUsed.style.width = `${usedWidth}%`;
-        el.bar.classList.toggle('low', remainPct < 20);
-        if (remainPct < 20) {
+        el.barUsed.style.width = isOver ? '100%' : `${usedWidth}%`;
+        el.bar.classList.toggle('low', !isOver && remainPct < 20);
+        el.bar.classList.toggle('over', isOver);
+        if (isOver) {
+          el.barRest.style.flex = 'none';
+          el.barRest.style.width = '0%';
+          el.bar.setAttribute('aria-label', `已用 ${Math.round(usedPct)}%，已超出免费额度 ${fmtGB(overGB)} GB`);
+        } else if (remainPct < 20) {
           el.barRest.style.flex = 'none';
           el.barRest.style.width = `${remainPct}%`;
+          el.bar.setAttribute('aria-label', `已用 ${Math.round(usedPct)}%，剩余 ${Math.round(remainPct)}%`);
         } else {
           el.barRest.style.flex = '1 1 0';
           el.barRest.style.width = '';
+          el.bar.setAttribute('aria-label', `已用 ${Math.round(usedPct)}%，剩余 ${Math.round(remainPct)}%`);
         }
-        el.bar.setAttribute('aria-label', `已用 ${Math.round(usedPct)}%，剩余 ${Math.round(remainPct)}%`);
+
+        el.feeBox.hidden = !isOver;
+        el.priceFoot.textContent = fmtPrice(pricePerGB);
+        if (isOver) {
+          el.feeOverGB.textContent = fmtGB(overGB);
+          el.feePrice.textContent = fmtPrice(pricePerGB);
+          el.feeCNY.textContent = fmtMoney(fee);
+        }
 
         el.updated.textContent = `更新于 ${fmtTime(data.updatedAt)}`;
       }

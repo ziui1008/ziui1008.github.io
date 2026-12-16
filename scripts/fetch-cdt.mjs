@@ -26,6 +26,7 @@ const API_VERSION = '2021-08-13';
 const ACTION = 'ListCdtInternetTraffic';
 const GIB = 1024 * 1024 * 1024;
 const DEFAULT_QUOTA_GB = 20; // 中国内地地域每月免费额度 20 GB（按 1024^3 折算，与控制台显示一致）
+const PRICE_PER_GB = 0.8; // 超出免费额度后的单价（元/GB）
 
 /* ----------------------------- 签名相关 ----------------------------- */
 
@@ -136,6 +137,10 @@ const round = (n, digits = 5) => {
 export function buildSnapshot(parsed, { quotaGB = DEFAULT_QUOTA_GB, now = new Date() } = {}) {
   const usedGB = parsed.mainlandBytes / GIB;
   const remainingGB = Math.max(0, quotaGB - usedGB);
+  const quotaBytes = quotaGB * GIB;
+  const overageBytes = Math.max(0, parsed.mainlandBytes - quotaBytes);
+  const overageGB = overageBytes / GIB;
+  const overageFeeCNY = round(overageGB * PRICE_PER_GB, 4);
   const usedPercent = quotaGB > 0 ? Math.round((usedGB / quotaGB) * 100) : 0;
   const remainingPercent = quotaGB > 0 ? Math.max(0, Math.round((remainingGB / quotaGB) * 100)) : 0;
   const month = new Intl.DateTimeFormat('en-CA', {
@@ -153,6 +158,11 @@ export function buildSnapshot(parsed, { quotaGB = DEFAULT_QUOTA_GB, now = new Da
     remainingGB: round(remainingGB),
     usedPercent,
     remainingPercent,
+    pricePerGB: PRICE_PER_GB,
+    isOverQuota: overageBytes > 0,
+    overageBytes,
+    overageGB: round(overageGB),
+    overageFeeCNY,
     updatedAt: now.toISOString(),
     source: 'aliyun-openapi',
     consoleUrl: 'https://cdt.console.aliyun.com/overview',
@@ -236,8 +246,11 @@ async function main() {
   if (!parsed) throw new Error('无法从 Aliyun 响应中解析流量明细');
   const snapshot = buildSnapshot(parsed, { quotaGB, now: new Date() });
   fs.writeFileSync(OUT_FILE, JSON.stringify(snapshot, null, 2) + '\n', 'utf8');
+  const overageText = snapshot.isOverQuota
+    ? `，超出 ${snapshot.overageGB} GB，按 ${snapshot.pricePerGB} 元/GB 估算 ${snapshot.overageFeeCNY} 元`
+    : '';
   console.log(
-    `llcx.json 已更新：中国内地已用 ${snapshot.usedGB} / ${snapshot.quotaGB} GB，剩余 ${snapshot.remainingGB} GB（${snapshot.usedPercent}%），` +
+    `llcx.json 已更新：中国内地已用 ${snapshot.usedGB} / ${snapshot.quotaGB} GB，剩余 ${snapshot.remainingGB} GB（${snapshot.usedPercent}%）${overageText}，` +
       `明细 ${parsed.details.length ? parsed.details.map((d) => `${d.region}:${(d.bytes / GIB).toFixed(5)}GB`).join(', ') : '无流量'}`,
   );
 }
