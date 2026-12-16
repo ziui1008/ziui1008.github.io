@@ -1,0 +1,17 @@
+[Unit]
+Description=Refresh Aliyun CDT mainland traffic snapshot for llcx page
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+EnvironmentFile=-/etc/ziui-llcx.env
+ExecStart=/usr/bin/python3 /usr/local/sbin/ziui-llcx-update.py
+TimeoutStartSec=90
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/ziui-llcx

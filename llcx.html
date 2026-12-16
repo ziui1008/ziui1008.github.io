@@ -559,7 +559,7 @@
 
     <footer class="foot">
       <p class="tariff">超出免费额度部分按 <b>¥<span id="priceFoot">0.80</span>/GB</b> 计费</p>
-      <p>每 10 分钟云端自动同步，页面每 60 秒刷新一次</p>
+      <p>每 2 分钟云端自动同步，页面每 60 秒刷新一次</p>
       <p><a href="https://cdt.console.aliyun.com/overview" target="_blank" rel="noopener noreferrer">阿里云 CDT 控制台 ↗</a><span class="dotsep"> · </span><a href="./">ZIUI Tech</a></p>
     </footer>
   </main>
@@ -573,6 +573,8 @@
       const STALE_MS = 45 * 60 * 1000;
       const DEFAULT_PRICE_PER_GB = 0.8;
       const GIB = 1024 * 1024 * 1024;
+      const LIVE_URL = 'https://sub.ziui1008.top:8443/llcx-data';
+      const FETCH_TIMEOUT_MS = 8000;
 
       const el = {
         refreshBtn: $('refreshBtn'),
@@ -660,7 +662,7 @@
         if (Number.isFinite(age) && age > STALE_MS) {
           el.pulse.className = 'pulse stale';
           showNotice(
-            `这份数据已经 ${fmtAge(age)} 没有更新，云端定时任务可能暂停了。可到 <a href="https://github.com/ziui1008/ziui1008.github.io/actions" target="_blank" rel="noopener noreferrer">GitHub Actions ↗</a> 查看运行记录。`,
+            `这份数据已经 ${fmtAge(age)} 没有更新，云端定时任务可能暂停了。`,
             'warn',
           );
         } else {
@@ -754,19 +756,45 @@
         el.updated.textContent = `更新于 ${fmtTime(data.updatedAt)}`;
       }
 
-      async function load() {
-        if (loading) return;
-        loading = true;
-        el.refreshBtn.disabled = true;
-        el.refreshBtn.classList.add('loading');
+      async function fetchSource(url) {
+        const ctrl = new AbortController();
+        const timeoutId = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
         try {
-          const res = await fetch(`./llcx.json?t=${Date.now()}`, { cache: 'no-store' });
+          const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`, {
+            cache: 'no-store',
+            signal: ctrl.signal,
+          });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           const nums = ['remainingGB', 'usedGB', 'quotaGB'];
           if (!data || !data.ok || nums.some((k) => !Number.isFinite(Number(data[k])))) {
             throw new Error('数据格式不正确');
           }
+          return data;
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      }
+
+      async function load() {
+        if (loading) return;
+        loading = true;
+        el.refreshBtn.disabled = true;
+        el.refreshBtn.classList.add('loading');
+        try {
+          const results = await Promise.allSettled([fetchSource(LIVE_URL), fetchSource('./llcx.json')]);
+          const candidates = results
+            .filter((r) => r.status === 'fulfilled')
+            .map((r) => r.value);
+          if (!candidates.length) {
+            const detail = results
+              .map((r) => (r.status === 'rejected' ? String((r.reason && r.reason.message) || r.reason) : ''))
+              .filter(Boolean)
+              .join('；');
+            throw new Error(detail || '数据源均不可用');
+          }
+          candidates.sort((a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0));
+          const data = candidates[0];
           lastData = data;
           loadError = '';
           render(data);

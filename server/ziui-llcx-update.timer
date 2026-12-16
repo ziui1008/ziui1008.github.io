@@ -1,0 +1,13 @@
+[Unit]
+Description=Refresh Aliyun CDT mainland traffic snapshot every 2 minutes
+
+[Timer]
+OnBootSec=45s
+OnCalendar=*:0/2
+AccuracySec=10s
+RandomizedDelaySec=5s
+Persistent=true
+Unit=ziui-llcx-update.service
+
+[Install]
+WantedBy=timers.target
