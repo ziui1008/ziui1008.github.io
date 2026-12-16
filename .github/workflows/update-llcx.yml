@@ -1,0 +1,50 @@
+name: Update CDT traffic
+
+on:
+  schedule:
+    # 每 10 分钟一次（GitHub 定时任务可能有几分钟延迟）
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/fetch-cdt.mjs"
+      - ".github/workflows/update-llcx.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-llcx
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Fetch Aliyun CDT usage
+        env:
+          ALIYUN_ACCESS_KEY_ID: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
+          ALIYUN_ACCESS_KEY_SECRET: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
+          CDT_QUOTA_GB: "20"
+        run: node scripts/fetch-cdt.mjs
+
+      - name: Commit llcx.json
+        run: |
+          if git diff --quiet -- llcx.json; then
+            echo "llcx.json unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add llcx.json
+          git commit -m "chore: refresh llcx.json"
+          git push

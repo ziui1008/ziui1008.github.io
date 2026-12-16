@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "region": "中国内地",
+  "month": "2026-12",
+  "usedBytes": 12277881960,
+  "quotaGB": 20,
+  "usedGB": 11.43467,
+  "remainingGB": 8.56533,
+  "usedPercent": 57,
+  "remainingPercent": 43,
+  "updatedAt": "2026-12-16T07:21:54.453Z",
+  "source": "aliyun-openapi",
+  "consoleUrl": "https://cdt.console.aliyun.com/overview"
+}

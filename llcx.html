@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="ZIUI Tech 流量查询：查看阿里云 CDT 中国内地本月剩余免费流量。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="流量查询">
+  <title>流量查询 · ZIUI Tech</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f5f7;
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --soft: #eceef2;
+      --line: rgb(29 29 31 / 10%);
+      --card: rgb(255 255 255 / 78%);
+      --card-border: rgb(255 255 255 / 80%);
+      --shadow: 0 28px 70px rgb(30 40 70 / 14%);
+      --track: rgb(29 29 31 / 8%);
+      --blue: #0066cc;
+      --on-blue: #fff;
+      --ring-a: #30d158;
+      --ring-b: #0a84ff;
+      --warn: #9a5b00;
+      --warn-bg: rgb(255 159 10 / 15%);
+      --err: #c62828;
+      --err-bg: rgb(255 59 48 / 12%);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #101114;
+        --ink: #f5f5f7;
+        --muted: #a1a1aa;
+        --soft: #2b2e35;
+        --line: rgb(255 255 255 / 12%);
+        --card: rgb(30 32 37 / 78%);
+        --card-border: rgb(255 255 255 / 10%);
+        --shadow: 0 28px 70px rgb(0 0 0 / 45%);
+        --track: rgb(255 255 255 / 10%);
+        --blue: #80bdff;
+        --on-blue: #101114;
+        --ring-a: #30d158;
+        --ring-b: #64a8ff;
+        --warn: #ffd479;
+        --warn-bg: rgb(255 159 10 / 14%);
+        --err: #ff8a80;
+        --err-bg: rgb(255 59 48 / 14%);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color .35s ease, color .35s ease;
+    }
+    a { color: inherit; }
+    button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    ::selection { background: #b3e0ff; color: #1d1d1f; }
+
+    /* 与主页呼应的柔和四色背景 */
+    .aurora {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: .55;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .a1 { width: 420px; height: 420px; top: -160px; left: -120px; background: #b3e0ff; }
+    .a2 { width: 360px; height: 360px; top: 10%; right: -160px; background: #ffb3d9; opacity: .42; }
+    .a3 { width: 380px; height: 380px; bottom: -180px; left: 20%; background: #b3ffd9; opacity: .48; }
+    @media (prefers-color-scheme: dark) {
+      .aurora { opacity: .2; }
+      .a2 { opacity: .14; }
+      .a3 { opacity: .16; }
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: max(22px, env(safe-area-inset-top)) 18px max(26px, env(safe-area-inset-bottom));
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      border-radius: 14px;
+    }
+    .mark {
+      display: grid;
+      grid-template-columns: repeat(2, 11px);
+      gap: 3px;
+      transform: rotate(45deg);
+      padding: 4px;
+    }
+    .mark i { width: 11px; height: 11px; border-radius: 3px; display: block; }
+    .mark i:nth-child(1) { background: #ffd93d; }
+    .mark i:nth-child(2) { background: #ffb3d9; }
+    .mark i:nth-child(3) { background: #b3e0ff; }
+    .mark i:nth-child(4) { background: #b3ffd9; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+    .brand-text strong { font-size: 14px; font-weight: 700; letter-spacing: .08em; }
+    .brand-text span { font-size: 12px; color: var(--muted); margin-top: 3px; letter-spacing: .04em; }
+
+    .refresh {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 15px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      backdrop-filter: blur(16px) saturate(160%);
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform .18s ease, background-color .2s ease, opacity .2s ease;
+    }
+    .refresh:hover { transform: translateY(-1px); }
+    .refresh:active { transform: scale(.96); }
+    .refresh:disabled { opacity: .65; cursor: default; }
+    .refresh svg { width: 16px; height: 16px; transition: transform .5s ease; }
+    .refresh.loading svg { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .card {
+      position: relative;
+      padding: 24px 22px 20px;
+      border-radius: 30px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      backdrop-filter: blur(26px) saturate(180%);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgb(255 255 255 / 80%), transparent);
+      opacity: .7;
+      pointer-events: none;
+    }
+    @media (prefers-color-scheme: dark) {
+      .card::before { opacity: .25; }
+    }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .card, .refresh { background: var(--soft); }
+    }
+
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--muted);
+      font: 11px/1.5 "SFMono-Regular", Consolas, ui-monospace, monospace;
+      letter-spacing: .12em;
+    }
+    h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -.02em; line-height: 1.3; }
+    .badge {
+      flex: none;
+      margin-top: 2px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .02em;
+      white-space: nowrap;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: min(260px, 74vw);
+      aspect-ratio: 1;
+      margin: 10px auto 4px;
+    }
+    .ring { display: block; width: 100%; height: 100%; }
+    .ring-track { fill: none; stroke: var(--track); stroke-width: 13; }
+    .ring-fill {
+      fill: none;
+      stroke: url(#ringGrad);
+      stroke-width: 13;
+      stroke-linecap: round;
+      stroke-dasharray: 540.354;
+      stroke-dashoffset: 540.354;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+      transition: stroke-dashoffset .9s cubic-bezier(.22, 1, .36, 1);
+    }
+    .ring.low .ring-fill { stroke: #ff9f0a; }
+    .ring.low .ring-stop { stop-color: #ff9f0a; }
+    .ring.empty .ring-fill { stroke: #ff453a; }
+    .ring.empty .ring-stop { stop-color: #ff453a; }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding-bottom: 2px;
+    }
+    .ring-label { margin: 0; color: var(--muted); font-size: 13px; letter-spacing: .04em; }
+    .big {
+      margin: 2px 0 0;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 5px;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -.04em;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+    }
+    .big #remaining { font-size: clamp(44px, 13vw, 56px); }
+    .big .unit { font-size: 17px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+    .ring-sub { margin: 9px 0 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .bar {
+      display: flex;
+      height: 8px;
+      margin: 12px 2px 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--track);
+      gap: 2px;
+    }
+    .bar-used, .bar-rest { height: 100%; border-radius: 999px; transition: width .9s cubic-bezier(.22, 1, .36, 1), background-color .3s ease; }
+    .bar-used { background: linear-gradient(90deg, #ffb340, #ff8a3d); width: 0; }
+    .bar-rest { background: linear-gradient(90deg, var(--ring-a), var(--ring-b)); flex: 1; }
+    .bar.low .bar-rest { background: #ff9f0a; flex: none; width: 0; }
+
+    .legend {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 3px;
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .legend b { color: var(--ink); font-weight: 600; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .legend .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .legend .dot.used { background: #ff9f3f; }
+    .legend .dot.rest { background: linear-gradient(135deg, var(--ring-a), var(--ring-b)); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 18px 0 0;
+      padding: 0;
+    }
+    .stats > div {
+      padding: 11px 8px 10px;
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--soft) 72%, transparent);
+      text-align: center;
+      min-width: 0;
+    }
+    @supports not (color: color-mix(in srgb, red 50%, blue)) {
+      .stats > div { background: var(--soft); }
+    }
+    .stats dt { color: var(--muted); font-size: 11.5px; margin-bottom: 3px; white-space: nowrap; }
+    .stats dd {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: -.02em;
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .stats dd small { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 2px; letter-spacing: 0; }
+    .stats dd span.align { font-size: 15px; }
+
+    .notice {
+      margin: 14px 0 0;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .notice.warn { background: var(--warn-bg); color: var(--warn); }
+    .notice.error { background: var(--err-bg); color: var(--err); }
+    .notice[hidden] { display: none; }
+    .notice a { text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #30d158;
+      box-shadow: 0 0 0 0 rgb(48 209 88 / 55%);
+      animation: pulse 2.4s ease-out infinite;
+      flex: none;
+    }
+    .pulse.stale { background: #ff9f0a; box-shadow: none; animation: none; }
+    .pulse.offline { background: #ff453a; box-shadow: none; animation: none; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgb(48 209 88 / 50%); }
+      70%, 100% { box-shadow: 0 0 0 7px rgb(48 209 88 / 0%); }
+    }
+    .dotsep { opacity: .55; }
+
+    .foot {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+    .foot p { margin: 0; }
+    .foot a { text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--muted) 45%, transparent); padding-bottom: 1px; }
+    @supports not (color: color-mix(in srgb, red 50%, blue)) {
+      .foot a { border-bottom-color: var(--line); }
+    }
+    .foot a:hover { color: var(--ink); }
+
+    @media (max-width: 360px) {
+      .card { padding: 20px 15px 17px; border-radius: 26px; }
+      .stats dd { font-size: 16px; }
+      .legend { font-size: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora a1" aria-hidden="true"></div>
+  <div class="aurora a2" aria-hidden="true"></div>
+  <div class="aurora a3" aria-hidden="true"></div>
+
+  <main class="shell">
+    <header class="top">
+      <a class="brand" href="./" aria-label="返回 ZIUI Tech 首页">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-text"><strong>ZIUI TECH</strong><span>流量查询</span></span>
+      </a>
+      <button class="refresh" id="refreshBtn" type="button" aria-label="立即刷新流量数据">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        <span>刷新</span>
+      </button>
+    </header>
+
+    <section class="card" aria-labelledby="pageTitle">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">CLOUD DATA TRANSFER</p>
+          <h1 id="pageTitle">本月剩余国内流量</h1>
+        </div>
+        <span class="badge" id="monthBadge">本月</span>
+      </div>
+
+      <div class="ring-wrap">
+        <svg class="ring" id="ring" viewBox="0 0 200 200" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="剩余流量比例">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop class="ring-stop" offset="0%" stop-color="#30d158"/>
+              <stop class="ring-stop" offset="100%" stop-color="#0a84ff"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="100" cy="100" r="86"/>
+          <circle class="ring-fill" id="ringFill" cx="100" cy="100" r="86"/>
+        </svg>
+        <div class="ring-center">
+          <p class="ring-label">剩余流量</p>
+          <p class="big" aria-live="polite"><span id="remaining">—</span><span class="unit">GB</span></p>
+          <p class="ring-sub" id="remainingPct">剩余 —%</p>
+        </div>
+      </div>
+
+      <div class="bar" id="bar" role="img" aria-label="已用与剩余流量比例">
+        <span class="bar-used" id="barUsed"></span><span class="bar-rest" id="barRest"></span>
+      </div>
+      <div class="legend">
+        <span><i class="dot used"></i>已用 <b id="usedSmall">—</b></span>
+        <span><i class="dot rest"></i>剩余 <b id="remainSmall">—</b></span>
+      </div>
+
+      <dl class="stats">
+        <div><dt>已用流量</dt><dd><span id="used">—</span><small>GB</small></dd></div>
+        <div><dt>已用比例</dt><dd><span id="usedPct">—</span><small>%</small></dd></div>
+        <div><dt>免费额度</dt><dd><span id="quota">—</span><small>GB</small></dd></div>
+      </dl>
+
+      <div class="notice" id="notice" role="status" hidden></div>
+
+      <div class="meta">
+        <span class="pulse" id="pulse" aria-hidden="true"></span>
+        <span id="updated">正在获取最新数据…</span>
+        <span class="dotsep">·</span>
+        <span id="age"></span>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p>每 10 分钟云端自动同步，页面每 60 秒刷新一次</p>
+      <p><a href="https://cdt.console.aliyun.com/overview" target="_blank" rel="noopener noreferrer">阿里云 CDT 控制台 ↗</a><span class="dotsep"> · </span><a href="./">ZIUI Tech</a></p>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      const RING_C = 2 * Math.PI * 86;
+      const AUTO_MS = 60000;
+      const STALE_MS = 45 * 60 * 1000;
+
+      const el = {
+        refreshBtn: $('refreshBtn'),
+        monthBadge: $('monthBadge'),
+        ring: $('ring'),
+        ringFill: $('ringFill'),
+        remaining: $('remaining'),
+        remainingPct: $('remainingPct'),
+        bar: $('bar'),
+        barUsed: $('barUsed'),
+        barRest: $('barRest'),
+        usedSmall: $('usedSmall'),
+        remainSmall: $('remainSmall'),
+        used: $('used'),
+        usedPct: $('usedPct'),
+        quota: $('quota'),
+        notice: $('notice'),
+        pulse: $('pulse'),
+        updated: $('updated'),
+        age: $('age'),
+      };
+
+      let lastData = null;
+      let loadError = '';
+      let loading = false;
+      let timer = null;
+
+      const pad2 = (n) => String(n).padStart(2, '0');
+      const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+
+      function fmtTime(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '时间未知';
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+      }
+
+      function fmtAge(ms) {
+        if (!Number.isFinite(ms)) return '';
+        if (ms < 45000) return '刚刚';
+        const s = Math.floor(ms / 1000);
+        if (s < 3600) return `${Math.floor(s / 60)} 分钟前`;
+        const h = Math.floor(s / 3600);
+        if (h < 24) return `${h} 小时前`;
+        return `${Math.floor(h / 24)} 天前`;
+      }
+
+      function showNotice(html, kind) {
+        el.notice.className = `notice ${kind}`;
+        el.notice.innerHTML = html;
+        el.notice.hidden = false;
+      }
+      function hideNotice() {
+        el.notice.hidden = true;
+        el.notice.textContent = '';
+      }
+
+      function refreshAgeAndNotice() {
+        if (loadError) {
+          el.pulse.className = 'pulse offline';
+          showNotice(loadError, 'error');
+          return;
+        }
+        if (!lastData) return;
+        const t = new Date(lastData.updatedAt).getTime();
+        const age = Date.now() - t;
+        el.age.textContent = fmtAge(age);
+        if (Number.isFinite(age) && age > STALE_MS) {
+          el.pulse.className = 'pulse stale';
+          showNotice(
+            `这份数据已经 ${fmtAge(age)} 没有更新，云端定时任务可能暂停了。可到 <a href="https://github.com/ziui1008/ziui1008.github.io/actions" target="_blank" rel="noopener noreferrer">GitHub Actions ↗</a> 查看运行记录。`,
+            'warn',
+          );
+        } else {
+          el.pulse.className = 'pulse';
+          hideNotice();
+        }
+      }
+
+      function render(data) {
+        const remaining = Number(data.remainingGB);
+        const used = Number(data.usedGB);
+        const quota = Number(data.quotaGB);
+        const remainPct = clamp(Number(data.remainingPercent ?? (quota > 0 ? (remaining / quota) * 100 : 0)), 0, 100);
+        const usedPct = Number(data.usedPercent ?? (quota > 0 ? (used / quota) * 100 : 0));
+
+        el.remaining.textContent = remaining.toFixed(2);
+        el.remainingPct.textContent = `剩余 ${Math.round(remainPct)}% · 额度 ${quota} GB`;
+        el.used.textContent = used.toFixed(2);
+        el.usedSmall.textContent = `${used.toFixed(2)} GB`;
+        el.remainSmall.textContent = `${remaining.toFixed(2)} GB`;
+        el.usedPct.textContent = String(Math.round(usedPct));
+        el.quota.textContent = String(quota);
+
+        const m = /^(\d{4})-(\d{2})$/.exec(String(data.month || ''));
+        if (m) {
+          el.monthBadge.textContent = `${m[2]} 月`;
+          el.monthBadge.title = `${m[1]} 年 ${m[2]} 月`;
+        } else {
+          el.monthBadge.textContent = '本月';
+        }
+
+        el.ring.style.strokeDasharray = String(RING_C);
+        el.ringFill.style.strokeDashoffset = String(RING_C * (1 - remainPct / 100));
+        el.ring.setAttribute('aria-valuenow', String(Math.round(remainPct)));
+        el.ring.classList.toggle('low', remainPct > 0 && remainPct < 20);
+        el.ring.classList.toggle('empty', remaining <= 0);
+
+        const usedWidth = clamp(usedPct, 0, 100);
+        el.barUsed.style.width = `${usedWidth}%`;
+        el.bar.classList.toggle('low', remainPct < 20);
+        if (remainPct < 20) {
+          el.barRest.style.flex = 'none';
+          el.barRest.style.width = `${remainPct}%`;
+        } else {
+          el.barRest.style.flex = '1 1 0';
+          el.barRest.style.width = '';
+        }
+        el.bar.setAttribute('aria-label', `已用 ${Math.round(usedPct)}%，剩余 ${Math.round(remainPct)}%`);
+
+        el.updated.textContent = `更新于 ${fmtTime(data.updatedAt)}`;
+      }
+
+      async function load() {
+        if (loading) return;
+        loading = true;
+        el.refreshBtn.disabled = true;
+        el.refreshBtn.classList.add('loading');
+        try {
+          const res = await fetch(`./llcx.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const nums = ['remainingGB', 'usedGB', 'quotaGB'];
+          if (!data || !data.ok || nums.some((k) => !Number.isFinite(Number(data[k])))) {
+            throw new Error('数据格式不正确');
+          }
+          lastData = data;
+          loadError = '';
+          render(data);
+          el.updated.textContent = `更新于 ${fmtTime(data.updatedAt)}`;
+          refreshAgeAndNotice();
+        } catch (e) {
+          loadError = `获取流量数据失败：${String((e && e.message) || e)}。${lastData ? '当前显示的是上一次成功获取的数据。' : '请稍后点击右上角“刷新”重试。'}`;
+          if (!lastData) {
+            el.updated.textContent = '暂时无法获取数据';
+            el.age.textContent = '';
+          }
+          refreshAgeAndNotice();
+        } finally {
+          loading = false;
+          el.refreshBtn.disabled = false;
+          el.refreshBtn.classList.remove('loading');
+        }
+      }
+
+      el.refreshBtn.addEventListener('click', load);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') load();
+      });
+
+      timer = setInterval(() => {
+        if (document.visibilityState === 'visible') load();
+      }, AUTO_MS);
+      setInterval(() => {
+        if (lastData && !loadError) {
+          el.age.textContent = fmtAge(Date.now() - new Date(lastData.updatedAt).getTime());
+          refreshAgeAndNotice();
+        }
+      }, 15000);
+
+      load();
+    })();
+  </script>
+</body>
+</html>
