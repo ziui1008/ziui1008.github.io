@@ -26,6 +26,9 @@ from zoneinfo import ZoneInfo
 ENDPOINT = "https://cdt.aliyuncs.com/"
 API_VERSION = "2021-08-13"
 ACTION = "ListCdtInternetTraffic"
+BALANCE_ENDPOINT = "https://business.aliyuncs.com/"
+BALANCE_API_VERSION = "2017-12-14"
+BALANCE_ACTION = "QueryAccountBalance"
 GIB = 1024 ** 3
 PRICE_PER_GB = 0.8
 ENV_FILE = os.environ.get("CDT_ENV_FILE", "/etc/ziui-llcx.env")
@@ -49,24 +52,36 @@ def pct(value) -> str:
     return urllib.parse.quote(str(value), safe="-_.~")
 
 
-def build_signed_url(access_key_id: str, access_key_secret: str, now: dt.datetime | None = None) -> str:
+def build_rpc_url(endpoint: str, action: str, version: str, region: str,
+                  access_key_id: str, access_key_secret: str,
+                  now: dt.datetime | None = None) -> str:
     now = now or dt.datetime.now(dt.timezone.utc)
     params = {
         "AccessKeyId": access_key_id,
-        "Action": ACTION,
+        "Action": action,
         "Format": "JSON",
-        "RegionId": "cn-hongkong",
+        "RegionId": region,
         "SignatureMethod": "HMAC-SHA1",
         "SignatureNonce": str(uuid.uuid4()),
         "SignatureVersion": "1.0",
         "Timestamp": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "Version": API_VERSION,
+        "Version": version,
     }
     canonical = "&".join(f"{pct(k)}={pct(params[k])}" for k in sorted(params))
     string_to_sign = "GET&%2F&" + pct(canonical)
     digest = hmac.new((access_key_secret + "&").encode("utf-8"), string_to_sign.encode("utf-8"), hashlib.sha1).digest()
     signature = base64.b64encode(digest).decode("ascii")
-    return f"{ENDPOINT}?{canonical}&Signature={pct(signature)}"
+    return f"{endpoint}?{canonical}&Signature={pct(signature)}"
+
+
+def build_signed_url(access_key_id: str, access_key_secret: str, now: dt.datetime | None = None) -> str:
+    return build_rpc_url(ENDPOINT, ACTION, API_VERSION, "cn-hongkong",
+                         access_key_id, access_key_secret, now)
+
+
+def build_balance_url(access_key_id: str, access_key_secret: str, now: dt.datetime | None = None) -> str:
+    return build_rpc_url(BALANCE_ENDPOINT, BALANCE_ACTION, BALANCE_API_VERSION, "cn-hangzhou",
+                         access_key_id, access_key_secret, now)
 
 
 def traffic_items(body: dict):
@@ -121,7 +136,8 @@ def round_half_up(value: float, digits: int = 5) -> float:
     return math.floor(value * p + 0.5) / p
 
 
-def build_snapshot(parsed: dict, quota_gb: float, now: dt.datetime | None = None) -> dict:
+def build_snapshot(parsed: dict, quota_gb: float, now: dt.datetime | None = None,
+                   balance: dict | None = None) -> dict:
     now = now or dt.datetime.now(dt.timezone.utc)
     used_gb = parsed["mainlandBytes"] / GIB
     remaining_gb = max(0.0, quota_gb - used_gb)
@@ -154,6 +170,7 @@ def build_snapshot(parsed: dict, quota_gb: float, now: dt.datetime | None = None
         "updatedAt": updated_at,
         "source": "aliyun-openapi",
         "consoleUrl": "https://cdt.console.aliyun.com/overview",
+        "balance": balance if isinstance(balance, dict) else {"ok": False},
     }
 
 
@@ -196,6 +213,78 @@ def fetch_traffic(access_key_id: str, access_key_secret: str) -> dict:
     raise last_error or RuntimeError("Aliyun API request failed")
 
 
+def parse_balance(body: dict) -> dict | None:
+    if not isinstance(body, dict) or body.get("Success") is not True:
+        return None
+    data = body.get("Data")
+    if not isinstance(data, dict):
+        return None
+
+    def amount(key: str):
+        try:
+            value = float(data.get(key))
+        except (TypeError, ValueError):
+            return None
+        return value if math.isfinite(value) else None
+
+    available = amount("AvailableAmount")
+    if available is None:
+        return None
+    currency = data.get("Currency")
+    if not isinstance(currency, str) or not currency.strip():
+        currency = "CNY"
+    return {
+        "ok": True,
+        "currency": currency.strip().upper(),
+        "available": available,
+        "cash": amount("AvailableCashAmount"),
+        "credit": amount("CreditAmount"),
+        "mybankCredit": amount("MybankCreditAmount"),
+        "quotaLimit": amount("QuotaLimit"),
+    }
+
+
+def fetch_balance(access_key_id: str, access_key_secret: str) -> dict:
+    last_error = None
+    for attempt in range(1, 4):
+        try:
+            url = build_balance_url(access_key_id, access_key_secret)
+            req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "ziui-llcx/1.0"})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                body = json.loads(resp.read().decode("utf-8", "replace"))
+            if not isinstance(body, dict) or body.get("Success") is not True:
+                code = body.get("Code") if isinstance(body, dict) else "InvalidResponse"
+                message = body.get("Message") if isinstance(body, dict) else "invalid response"
+                err = RuntimeError(f"Aliyun balance API {code}: {message}")
+                err.retryable = str(code).startswith(("Throttling", "ServiceUnavailable", "InternalError")) or str(code) in ("500", "502", "503", "504")
+                raise err
+            parsed = parse_balance(body)
+            if parsed is None:
+                err = RuntimeError("Aliyun balance API response has no usable balance")
+                err.retryable = True
+                raise err
+            return parsed
+        except urllib.error.HTTPError as exc:
+            text = exc.read().decode("utf-8", "replace") if exc.fp else ""
+            try:
+                body = json.loads(text)
+            except Exception:
+                body = {}
+            code = body.get("Code", f"HTTP_{exc.code}")
+            message = body.get("Message", "request failed")
+            request_id = f" RequestId={body.get('RequestId')}" if body.get("RequestId") else ""
+            err = RuntimeError(f"Aliyun balance API {code}: {message} (HTTP {exc.code}){request_id}")
+            err.retryable = exc.code >= 500 or exc.code == 429 or str(code).startswith(("Throttling", "ServiceUnavailable", "InternalError"))
+            last_error = err
+        except Exception as exc:
+            last_error = exc
+            if not getattr(exc, "retryable", True):
+                raise
+        if attempt < 3:
+            time.sleep(attempt * 0.8)
+    raise last_error or RuntimeError("Aliyun balance API request failed")
+
+
 def write_atomic(path: str, snapshot: dict) -> None:
     dirname = os.path.dirname(path) or "."
     os.makedirs(dirname, exist_ok=True)
@@ -223,7 +312,13 @@ def main() -> int:
     parsed = parse_traffic(body)
     if parsed is None:
         raise RuntimeError("unable to parse traffic details from Aliyun response")
-    snapshot = build_snapshot(parsed, quota_gb)
+    balance_error = None
+    try:
+        balance = fetch_balance(access_key_id, access_key_secret)
+    except Exception as exc:
+        balance = {"ok": False}
+        balance_error = str(exc)
+    snapshot = build_snapshot(parsed, quota_gb, balance=balance)
     write_atomic(OUT_FILE, snapshot)
     details = ", ".join(f"{d['region']}:{d['bytes'] / GIB:.5f}GB" for d in parsed["details"]) or "no traffic"
     overage = ""
@@ -234,6 +329,14 @@ def main() -> int:
         f"remaining {snapshot['remainingGB']} GB ({snapshot['usedPercent']}%){overage}; {details}",
         flush=True,
     )
+    if balance.get("ok"):
+        print(
+            f"balance: available {balance['available']:.2f} {balance['currency']}, "
+            f"cash {balance['cash'] if balance['cash'] is not None else 'n/a'}",
+            flush=True,
+        )
+    else:
+        print(f"warning: balance unavailable: {balance_error}", file=sys.stderr, flush=True)
     return 0
 
 

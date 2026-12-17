@@ -346,6 +346,48 @@
     .stats dd small { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 2px; letter-spacing: 0; }
     .stats dd span.align { font-size: 15px; }
 
+    .wallet {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 14px;
+      padding: 16px 20px 15px;
+      border-radius: 24px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(20px) saturate(160%);
+      box-shadow: 0 14px 34px rgb(30 40 70 / 8%);
+    }
+    .wallet[hidden] { display: none; }
+    @media (prefers-color-scheme: dark) {
+      .wallet { box-shadow: 0 14px 34px rgb(0 0 0 / 26%); }
+    }
+    .wallet-label { margin: 0 0 2px; color: var(--muted); font-size: 12px; letter-spacing: .04em; }
+    .wallet-value {
+      margin: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .wallet-value .currency { font-size: 16px; font-weight: 650; color: var(--muted); }
+    .wallet-value strong { font-size: 28px; font-weight: 750; letter-spacing: -.03em; }
+    .wallet-sub { margin: 4px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+    .wallet-tag {
+      flex: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .wallet.unavailable .wallet-value strong { font-size: 17px; letter-spacing: 0; }
+
     .notice {
       margin: 14px 0 0;
       padding: 10px 12px;
@@ -545,6 +587,15 @@
       </div>
     </section>
 
+    <section class="wallet" id="walletBox" aria-label="阿里云账户余额" aria-live="polite" hidden>
+      <div>
+        <p class="wallet-label">阿里云账户余额</p>
+        <p class="wallet-value"><span class="currency" id="balanceCurrencySymbol"></span><strong id="balanceAvailable">—</strong></p>
+        <p class="wallet-sub" id="balanceSub">只读查询</p>
+      </div>
+      <span class="wallet-tag" id="balanceTag">只读</span>
+    </section>
+
     <section class="fee" id="feeBox" aria-live="polite" hidden>
       <div class="fee-top">
         <span class="fee-title">已超出免费额度</span>
@@ -602,6 +653,11 @@
         feePrice: $('feePrice'),
         feeCNY: $('feeCNY'),
         priceFoot: $('priceFoot'),
+        walletBox: $('walletBox'),
+        balanceCurrencySymbol: $('balanceCurrencySymbol'),
+        balanceAvailable: $('balanceAvailable'),
+        balanceSub: $('balanceSub'),
+        balanceTag: $('balanceTag'),
       };
 
       let lastData = null;
@@ -622,6 +678,16 @@
         return n.toFixed(2);
       };
       const fmtPrice = (n) => (Number.isInteger(n * 100) ? n.toFixed(2) : String(Number(n.toFixed(4))));
+      const fmtBalance = (n) => (Number.isFinite(n)
+        ? n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : '—');
+      const numOrNaN = (v) => (v === null || v === undefined || v === '' ? NaN : Number(v));
+      const currencySymbol = (code) => {
+        const cur = String(code || 'CNY').toUpperCase();
+        if (cur === 'CNY' || cur === 'JPY') return '¥';
+        if (cur === 'USD') return '$';
+        return `${cur} `;
+      };
 
       function fmtTime(iso) {
         const d = new Date(iso);
@@ -669,6 +735,28 @@
           el.pulse.className = 'pulse';
           hideNotice();
         }
+      }
+
+      function renderBalance(balance) {
+        if (!balance || typeof balance !== 'object') {
+          el.walletBox.hidden = true;
+          return;
+        }
+        el.walletBox.hidden = false;
+        el.walletBox.classList.toggle('unavailable', !balance.ok);
+        if (!balance.ok) {
+          el.balanceCurrencySymbol.textContent = '';
+          el.balanceAvailable.textContent = '暂不可用';
+          el.balanceSub.textContent = '云端余额查询稍后重试';
+          el.balanceTag.textContent = '只读';
+          return;
+        }
+        const cur = String(balance.currency || 'CNY').toUpperCase();
+        const prefix = currencySymbol(cur);
+        el.balanceCurrencySymbol.textContent = prefix;
+        el.balanceAvailable.textContent = fmtBalance(numOrNaN(balance.available));
+        el.balanceSub.textContent = `现金余额 ${prefix}${fmtBalance(numOrNaN(balance.cash))} · 信用额度 ${prefix}${fmtBalance(numOrNaN(balance.credit))}`;
+        el.balanceTag.textContent = `只读 · ${cur}`;
       }
 
       function render(data) {
@@ -753,6 +841,7 @@
           el.feeCNY.textContent = fmtMoney(fee);
         }
 
+        renderBalance(data.balance);
         el.updated.textContent = `更新于 ${fmtTime(data.updatedAt)}`;
       }
 
