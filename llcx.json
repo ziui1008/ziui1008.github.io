@@ -2,10 +2,10 @@
   "ok": true,
   "region": "中国内地",
   "month": "2026-12",
-  "usedBytes": 13718719290,
+  "usedBytes": 13724126910,
   "quotaGB": 20,
-  "usedGB": 12.77655,
-  "remainingGB": 7.22345,
+  "usedGB": 12.78159,
+  "remainingGB": 7.21841,
   "usedPercent": 64,
   "remainingPercent": 36,
   "pricePerGB": 0.8,
@@ -13,7 +13,7 @@
   "overageBytes": 0,
   "overageGB": 0,
   "overageFeeCNY": 0,
-  "updatedAt": "2026-12-17T21:27:11.946Z",
+  "updatedAt": "2026-12-18T00:53:11.417Z",
   "source": "aliyun-openapi",
   "consoleUrl": "https://cdt.console.aliyun.com/overview"
 }
