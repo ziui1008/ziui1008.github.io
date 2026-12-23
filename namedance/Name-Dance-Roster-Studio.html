@@ -3,32 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Name Dance 7 - 名单工坊</title>
+  <title>Name Dance 8 - 名单工坊</title>
 
-  <!-- 官方 Tailwind CDN -->
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: [
-              "ui-sans-serif",
-              "system-ui",
-              "-apple-system",
-              '"PingFang SC"',
-              '"Microsoft YaHei"',
-              "sans-serif"
-            ]
-          }
-        }
-      }
-    };
-  </script>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 预编译静态 Tailwind CSS（离线零运行时开销，像素级等价原 CDN） -->
+  <link rel="stylesheet" href="./tailwind-static.css?v=8b" />
 
-  <!-- 图标库 -->
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <!-- 轻量内联 SVG 图标集（仅包含实际使用的 20 个图标） -->
+  <script src="./icons-sprite.js?v=8"></script>
 
   <style>
     html:not(.dark) {
@@ -75,16 +56,20 @@
       --input-bg: #fffafd;
     }
 
+    /* 苹果 HIG 极简中性色 · 禅意白（默认主题） */
     body[data-theme="zen"] {
-      --page-bg:
-        radial-gradient(circle at 16% 12%, rgba(226, 232, 240, .80), transparent 28%),
-        radial-gradient(circle at 86% 86%, rgba(220, 252, 231, .72), transparent 28%),
-        linear-gradient(135deg, #f5f5f7, #eef2f3, #f8fafc);
+      background-color: #f5f5f7;
+      background-size: auto;
+      --page-bg: linear-gradient(#f5f5f7, #f5f5f7);
 
-      --surface-bg: rgba(255, 255, 255, .90);
-      --panel-bg: rgba(255, 255, 255, .84);
-      --subtle-bg: rgba(241, 245, 243, .76);
-      --input-bg: #fbfdfc;
+      --surface-bg: #ffffff;
+      --surface-border: rgba(0, 0, 0, .08);
+      --panel-bg: #ffffff;
+      --subtle-bg: #f5f5f7;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --input-bg: #ffffff;
+      --input-border: rgba(0, 0, 0, .14);
     }
 
     body[data-theme="liquid"] {
@@ -133,16 +118,18 @@
     }
 
     html.dark body[data-theme="zen"] {
-      --page-bg:
-        radial-gradient(circle at 12% 10%, rgba(71, 85, 105, .36), transparent 28%),
-        radial-gradient(circle at 88% 88%, rgba(6, 95, 70, .30), transparent 28%),
-        linear-gradient(135deg, #18212a, #1f2937, #172025);
+      background-color: #000000;
+      background-size: auto;
+      --page-bg: linear-gradient(#000000, #000000);
 
-      --surface-bg: rgba(31, 41, 55, .92);
-      --panel-bg: rgba(30, 41, 45, .84);
-      --subtle-bg: rgba(39, 53, 49, .70);
-      --input-bg: #24302e;
-      --input-border: #4b635b;
+      --surface-bg: #1c1c1e;
+      --surface-border: rgba(255, 255, 255, .10);
+      --panel-bg: #242426;
+      --subtle-bg: #2c2c2e;
+      --text: #f5f5f7;
+      --muted: #98989d;
+      --input-bg: #2c2c2e;
+      --input-border: rgba(255, 255, 255, .14);
     }
 
     html.dark body[data-theme="liquid"] {
@@ -160,31 +147,31 @@
       --input-border: rgba(255, 255, 255, .22);
     }
 
+    /* 采用预柔化径向渐变替代实时 filter: blur(48px) */
     body[data-theme="liquid"]::before,
     body[data-theme="liquid"]::after {
       position: fixed;
       z-index: -1;
-      width: 38vw;
-      height: 38vw;
-      min-width: 240px;
-      min-height: 240px;
+      width: 44vw;
+      height: 44vw;
+      min-width: 280px;
+      min-height: 280px;
       border-radius: 999px;
       content: "";
-      filter: blur(48px);
-      opacity: .5;
+      opacity: .62;
       pointer-events: none;
     }
 
     body[data-theme="liquid"]::before {
-      top: -12vw;
-      left: -8vw;
-      background: #60a5fa;
+      top: -15vw;
+      left: -10vw;
+      background: radial-gradient(circle, rgba(96, 165, 250, .62) 0%, rgba(96, 165, 250, .24) 40%, transparent 70%);
     }
 
     body[data-theme="liquid"]::after {
-      right: -10vw;
-      bottom: -14vw;
-      background: #c4b5fd;
+      right: -12vw;
+      bottom: -16vw;
+      background: radial-gradient(circle, rgba(196, 181, 253, .64) 0%, rgba(196, 181, 253, .24) 40%, transparent 70%);
     }
 
     .surface {
@@ -290,6 +277,10 @@
       font-size: .84rem;
       font-weight: 650;
       outline: none;
+    }
+
+    .form-input.pl-9 {
+      padding-left: 2.25rem;
     }
 
     .form-input:focus,
@@ -414,10 +405,126 @@
         transition-duration: .01ms !important;
       }
     }
+
+    /* 禅意·白（Apple HIG 极简中性体系 — 置底确保完全收编所有按钮与表格） */
+    body[data-theme="zen"] .surface {
+      border-radius: 26px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .04), 0 18px 44px rgba(0, 0, 0, .06);
+    }
+    html.dark body[data-theme="zen"] .surface {
+      box-shadow: 0 24px 64px rgba(0, 0, 0, .65);
+    }
+
+    body[data-theme="zen"] header h1 {
+      background: none;
+      -webkit-background-clip: border-box;
+      background-clip: border-box;
+      color: #1d1d1f;
+      letter-spacing: -.03em;
+    }
+    html.dark body[data-theme="zen"] header h1 { color: #f5f5f7; }
+
+    body[data-theme="zen"] .btn {
+      border-width: 1px;
+      border-radius: 999px;
+      font-weight: 600;
+      box-shadow: none;
+    }
+    body[data-theme="zen"] .btn:hover { filter: none; }
+
+    body[data-theme="zen"] .btn-primary {
+      border-color: transparent;
+      color: #ffffff;
+      background: #0071e3;
+      box-shadow: none;
+    }
+    body[data-theme="zen"] .btn-primary:hover { background: #0077ed; }
+    html.dark body[data-theme="zen"] .btn-primary { background: #0a84ff; }
+    html.dark body[data-theme="zen"] .btn-primary:hover { background: #409cff; }
+
+    body[data-theme="zen"] .btn-success {
+      border-color: transparent;
+      color: #ffffff;
+      background: #1d1d1f;
+      box-shadow: none;
+    }
+    body[data-theme="zen"] .btn-success:hover { background: #333336; }
+    html.dark body[data-theme="zen"] .btn-success { color: #000000; background: #f5f5f7; }
+    html.dark body[data-theme="zen"] .btn-success:hover { background: #e5e5ea; }
+
+    body[data-theme="zen"] .btn-danger {
+      border-color: transparent;
+      color: #ffffff;
+      background: #ff3b30;
+      box-shadow: none;
+    }
+    body[data-theme="zen"] .btn-danger:hover { background: #e03127; }
+    html.dark body[data-theme="zen"] .btn-danger { background: #ff453a; }
+
+    body[data-theme="zen"] .btn-info,
+    body[data-theme="zen"] .btn-ghost {
+      color: #1d1d1f;
+      background: #f5f5f7;
+      border-color: rgba(0, 0, 0, .09);
+      box-shadow: none;
+    }
+    body[data-theme="zen"] .btn-info:hover,
+    body[data-theme="zen"] .btn-ghost:hover { background: #e8e8ed; }
+    html.dark body[data-theme="zen"] .btn-info,
+    html.dark body[data-theme="zen"] .btn-ghost {
+      color: #f5f5f7;
+      background: #2c2c2e;
+      border-color: rgba(255, 255, 255, .10);
+      box-shadow: none;
+    }
+    html.dark body[data-theme="zen"] .btn-info:hover,
+    html.dark body[data-theme="zen"] .btn-ghost:hover { background: #3a3a3c; }
+
+    body[data-theme="zen"] .form-input:focus,
+    body[data-theme="zen"] .form-select:focus {
+      border-color: #0071e3;
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, .16);
+    }
+    html.dark body[data-theme="zen"] .form-input:focus,
+    html.dark body[data-theme="zen"] .form-select:focus {
+      border-color: #0a84ff;
+      box-shadow: 0 0 0 3px rgba(10, 132, 255, .22);
+    }
+
+    body[data-theme="zen"] .roster-item.active {
+      border-color: #0071e3;
+      color: #0071e3;
+      background: rgba(0, 113, 227, .08);
+      box-shadow: none;
+    }
+    html.dark body[data-theme="zen"] .roster-item.active {
+      border-color: #0a84ff;
+      color: #64b5ff;
+      background: rgba(10, 132, 255, .16);
+    }
+
+    body[data-theme="zen"] .table-row:hover { background: rgba(0, 0, 0, .025); }
+    html.dark body[data-theme="zen"] .table-row:hover { background: rgba(255, 255, 255, .04); }
+    body[data-theme="zen"] .table-row.selected { background: rgba(0, 113, 227, .08); }
+    html.dark body[data-theme="zen"] .table-row.selected { background: rgba(10, 132, 255, .16); }
+
+    body[data-theme="zen"] thead {
+      background: #f5f5f7;
+      color: #6e6e73;
+    }
+    html.dark body[data-theme="zen"] thead {
+      background: #1c1c1e;
+      color: #98989d;
+    }
+
+    body[data-theme="zen"] .drop-zone.dragging {
+      border-color: #0071e3;
+      background: rgba(0, 113, 227, .06);
+    }
   </style>
 </head>
 
-<body data-theme="default" class="min-h-screen p-3 font-sans antialiased sm:p-5">
+<body data-theme="zen" class="min-h-screen p-3 font-sans antialiased sm:p-5">
   <div id="toast-container" class="fixed right-4 top-4 z-[100] flex max-w-sm flex-col gap-2" aria-live="polite"></div>
 
   <main class="mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1440px] items-center sm:min-h-[calc(100vh-2.5rem)]">
@@ -426,7 +533,7 @@
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="bg-gradient-to-r from-blue-600 via-cyan-500 to-purple-600 bg-clip-text text-xl font-black tracking-wide text-transparent sm:text-2xl">
-              Name Dance 7 <span class="text-sm font-semibold opacity-60">Roster Studio</span>
+              Name Dance 8 <span class="text-sm font-semibold opacity-60">Roster Studio</span>
             </h1>
             <span class="rounded-full border border-cyan-300 bg-cyan-50 px-2 py-0.5 text-[10px] font-black text-cyan-700 dark:border-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300">
               INDUSTRIAL EDITION
@@ -697,7 +804,7 @@ JSON 格式：
     "use strict";
 
     const STORAGE_KEY = "nd7_secure_store_v7";
-    const STORAGE_VERSION = 7;
+    const STORAGE_VERSION = 8;
 
     const state = {
       store: null,
@@ -732,9 +839,9 @@ JSON 格式：
       return [...new Set(values)];
     }
 
-    function refreshIcons() {
-      if (window.lucide) {
-        window.lucide.createIcons();
+    function refreshIcons(scope) {
+      if (window.renderNamedanceIcons) {
+        window.renderNamedanceIcons(scope);
       }
     }
 
@@ -750,7 +857,7 @@ JSON 格式：
         history: [],
         settings: {
           darkMode: false,
-          theme: "default",
+          theme: "zen",
           fx: "mixed",
           rollSpeed: "normal",
           bgAnimate: false,
@@ -850,6 +957,12 @@ JSON 格式：
         ? raw.history.slice(-5000)
         : [];
 
+      if (store.settings.theme === "white") {
+        store.settings.theme = "zen";
+      } else if (Number(raw.version || 0) < 8 && store.settings.theme === "default") {
+        store.settings.theme = "zen";
+      }
+
       store.version = STORAGE_VERSION;
 
       return store;
@@ -904,7 +1017,7 @@ JSON 格式：
     function applyTheme() {
       const theme = ["default", "candy", "zen", "liquid"].includes(state.store.settings.theme)
         ? state.store.settings.theme
-        : "default";
+        : "zen";
 
       document.body.dataset.theme = theme;
       document.documentElement.classList.toggle("dark", !!state.store.settings.darkMode);
@@ -1116,6 +1229,14 @@ JSON 格式：
       }
     }
 
+    function syncSelectionSummary(students) {
+      const selectedVisibleCount = students.filter((student) => state.selectedIds.has(student.id)).length;
+      const allSelected = students.length > 0 && selectedVisibleCount === students.length;
+
+      $("select-all-checkbox").checked = allSelected;
+      $("select-all-checkbox").indeterminate = selectedVisibleCount > 0 && !allSelected;
+    }
+
     function renderStudentTable() {
       const tbody = $("student-table-body");
       const emptyState = $("empty-editor-state");
@@ -1134,11 +1255,13 @@ JSON 格式：
 
       emptyState.classList.add("hidden");
 
+      const fragment = document.createDocumentFragment();
       students.forEach((student, index) => {
         const row = createElement(
           "tr",
           `table-row border-b border-slate-200/70 dark:border-slate-700/70 ${state.selectedIds.has(student.id) ? "selected" : ""}`
         );
+        row.dataset.studentId = student.id;
 
         const checkboxCell = createElement("td", "px-4 py-2.5 text-center");
         const checkbox = document.createElement("input");
@@ -1146,18 +1269,8 @@ JSON 格式：
         checkbox.type = "checkbox";
         checkbox.checked = state.selectedIds.has(student.id);
         checkbox.className = "h-4 w-4 rounded accent-blue-600";
+        checkbox.dataset.role = "select";
         checkbox.setAttribute("aria-label", `选择 ${student.name}`);
-
-        checkbox.addEventListener("change", () => {
-          if (checkbox.checked) {
-            state.selectedIds.add(student.id);
-          } else {
-            state.selectedIds.delete(student.id);
-          }
-
-          renderEditorHeader();
-          renderStudentTable();
-        });
 
         checkboxCell.appendChild(checkbox);
 
@@ -1174,10 +1287,7 @@ JSON 格式：
         nameInput.value = student.name;
         nameInput.className = "form-input w-full";
         nameInput.placeholder = "请输入姓名";
-
-        nameInput.addEventListener("change", () => {
-          updateStudentField(student.id, "name", nameInput.value);
-        });
+        nameInput.dataset.role = "name";
 
         nameCell.appendChild(nameInput);
 
@@ -1188,10 +1298,7 @@ JSON 格式：
         idInput.value = student.id;
         idInput.className = "form-input w-full font-mono text-xs";
         idInput.placeholder = "例如 qb-018";
-
-        idInput.addEventListener("change", () => {
-          updateStudentField(student.id, "id", idInput.value);
-        });
+        idInput.dataset.role = "id";
 
         idCell.appendChild(idInput);
 
@@ -1212,11 +1319,12 @@ JSON 格式：
 
         removeButton.type = "button";
         removeButton.title = `删除 ${student.name}`;
-        removeButton.innerHTML = '<i data-lucide="trash-2" class="h-4 w-4"></i>';
-
-        removeButton.addEventListener("click", () => {
-          removeStudents([student.id]);
-        });
+        removeButton.dataset.role = "delete";
+        if (window.createNamedanceIcon) {
+          removeButton.appendChild(window.createNamedanceIcon("trash-2", "h-4 w-4"));
+        } else {
+          removeButton.textContent = "×";
+        }
 
         actionCell.appendChild(removeButton);
 
@@ -1229,18 +1337,12 @@ JSON 格式：
           actionCell
         );
 
-        tbody.appendChild(row);
+        fragment.appendChild(row);
       });
 
-      const selectedVisibleCount = students.filter((student) => state.selectedIds.has(student.id)).length;
-      const allSelected = students.length > 0 && selectedVisibleCount === students.length;
-
-      $("select-all-checkbox").checked = allSelected;
-      $("select-all-checkbox").indeterminate = selectedVisibleCount > 0 && !allSelected;
-
+      tbody.appendChild(fragment);
+      syncSelectionSummary(students);
       $("table-footer").textContent = `显示 ${students.length} / ${roster.students.length} 人`;
-
-      refreshIcons();
     }
 
     function renderAll() {
@@ -1249,7 +1351,7 @@ JSON 格式：
       renderEditorHeader();
       renderStudentTable();
       updateHeaderStatus();
-      refreshIcons();
+      refreshIcons($("roster-list"));
     }
 
     function createRoster() {
@@ -2518,9 +2620,43 @@ JSON 格式：
         updateRosterName(event.target.value);
       });
 
+      let searchTimer = null;
       $("search-input").addEventListener("input", (event) => {
         state.searchText = event.target.value.trim();
-        renderStudentTable();
+        if (searchTimer) clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+          searchTimer = null;
+          renderStudentTable();
+        }, 100);
+      });
+
+      /* 表格单次事件委托：勾选原地切样式零重建，监听器恒定 2 个 */
+      const tbody = $("student-table-body");
+      tbody.addEventListener("change", (event) => {
+        const target = event.target;
+        const row = target.closest("tr[data-student-id]");
+        if (!row) return;
+        const studentId = row.dataset.studentId;
+        const role = target.dataset.role;
+
+        if (role === "select") {
+          if (target.checked) state.selectedIds.add(studentId);
+          else state.selectedIds.delete(studentId);
+          row.classList.toggle("selected", target.checked);
+          renderEditorHeader();
+          syncSelectionSummary(filteredStudents());
+        } else if (role === "name") {
+          updateStudentField(studentId, "name", target.value);
+        } else if (role === "id") {
+          updateStudentField(studentId, "id", target.value);
+        }
+      });
+
+      tbody.addEventListener("click", (event) => {
+        const btn = event.target.closest("button[data-role='delete']");
+        if (!btn) return;
+        const row = btn.closest("tr[data-student-id]");
+        if (row) removeStudents([row.dataset.studentId]);
       });
 
       $("select-visible-btn").addEventListener("click", () => {

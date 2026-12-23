@@ -3,33 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Name Dance 7 Plus Preview</title><link rel="icon" type="image/x-icon" href="favicon.ico"/>
+  <title>Name Dance 8</title><link rel="icon" type="image/x-icon" href="favicon.ico"/>
 
-  <!-- 官方 Tailwind CDN -->
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: [
-              "ui-sans-serif",
-              "system-ui",
-              "-apple-system",
-              '"PingFang SC"',
-              '"Microsoft YaHei"',
-              "sans-serif"
-            ]
-          }
-        }
-      }
-    };
-  </script>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 预编译静态 Tailwind CSS（离线零运行时开销，像素级等价原 CDN） -->
+  <link rel="stylesheet" href="./tailwind-static.css?v=8b" />
 
-  <!-- 图标库 -->
-  <!-- 图标不阻塞 HTML 解析；初始化在 window.load 后执行，确保图标库已就绪。 -->
-  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <!-- 轻量内联 SVG 图标集（仅包含实际使用的 20 个图标） -->
+  <script defer src="./icons-sprite.js?v=8"></script>
 
   <style>
     /* =========================================================
@@ -137,27 +117,60 @@
       --modal-input-bg: #fffafd;
     }
 
+    /* 苹果 HIG 极简中性色 · 禅意白（默认主题：纯中性黑白灰 + 唯一 Apple 蓝强调） */
     body[data-theme="zen"] {
-      --page-bg:
-        radial-gradient(circle at 16% 12%, rgba(226, 232, 240, .80), transparent 28%),
-        radial-gradient(circle at 86% 86%, rgba(220, 252, 231, .72), transparent 28%),
-        linear-gradient(135deg, #f5f5f7, #eef2f3, #f8fafc);
+      --zen-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      background-color: #f5f5f7;
+      background-size: auto;
+      --page-bg: linear-gradient(#f5f5f7, #f5f5f7);
 
-      --surface-bg: rgba(255, 255, 255, .88);
-      --display-bg: linear-gradient(135deg, rgba(245, 245, 247, .92), rgba(255, 255, 255, .78));
-      --slot-bg: linear-gradient(145deg, #f8fafc, #eef2f3);
-      --slot-border: rgba(100, 116, 139, .34);
+      --surface-bg: #ffffff;
+      --surface-border: rgba(0, 0, 0, .08);
+      --display-bg: #fbfbfd;
 
-      --winner-chip-bg: #f0fdf4;
-      --winner-chip-border: #86efac;
-      --winner-chip-text: #166534;
+      --slot-bg: #ffffff;
+      --slot-text: #1d1d1f;
+      --slot-border: rgba(0, 0, 0, .10);
+      --slot-shadow: rgba(0, 0, 0, .05);
 
-      --modal-bg: rgba(249, 250, 249, .97);
-      --modal-border: rgba(203, 213, 209, .88);
-      --modal-header-bg: rgba(241, 245, 243, .78);
-      --modal-subtle-bg: rgba(242, 247, 244, .75);
-      --modal-panel-bg: rgba(255, 255, 255, .90);
-      --modal-input-bg: #fbfdfc;
+      --control-bg: #f5f5f7;
+      --control-border: rgba(0, 0, 0, .09);
+      --control-text: #1d1d1f;
+
+      --counter-bg: #f5f5f7;
+      --counter-border: rgba(0, 0, 0, .09);
+      --counter-text: #1d1d1f;
+
+      --winner-heading: #1d1d1f;
+      --winner-count: #6e6e73;
+      --winner-empty: #86868b;
+      --winner-chip-bg: #f5f5f7;
+      --winner-chip-border: rgba(0, 0, 0, .08);
+      --winner-chip-text: #1d1d1f;
+
+      --prob-bar: #0071e3;
+
+      --modal-bg: #ffffff;
+      --modal-border: rgba(0, 0, 0, .09);
+      --modal-header-bg: #fbfbfd;
+      --modal-subtle-bg: #f5f5f7;
+      --modal-panel-bg: #ffffff;
+      --modal-text: #1d1d1f;
+      --modal-muted: #6e6e73;
+      --modal-input-bg: #ffffff;
+      --modal-input-text: #1d1d1f;
+      --modal-input-border: rgba(0, 0, 0, .14);
+    }
+
+    @supports (transition-timing-function: linear(0, 1)) {
+      body[data-theme="zen"] {
+        --zen-ease-spring: linear(
+          0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
+          1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%,
+          1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%,
+          0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
+        );
+      }
     }
 
     /* Apple 风格 Liquid Glass */
@@ -198,37 +211,43 @@
       --modal-input-border: rgba(255, 255, 255, .78);
     }
 
-    /* 液态玻璃光斑 */
+    /* 液态玻璃光斑（采用预柔化径向渐变替代高开销实时 filter: blur） */
     body[data-theme="liquid"]::before,
     body[data-theme="liquid"]::after {
       position: fixed;
       z-index: 0;
-      width: 42vw;
-      height: 42vw;
-      min-width: 260px;
-      min-height: 260px;
-      max-width: 620px;
-      max-height: 620px;
+      width: 48vw;
+      height: 48vw;
+      min-width: 300px;
+      min-height: 300px;
+      max-width: 720px;
+      max-height: 720px;
       border-radius: 999px;
       content: "";
-      filter: blur(42px);
-      opacity: .64;
+      opacity: .72;
       pointer-events: none;
       animation: liquidBlob 15s ease-in-out infinite alternate;
     }
 
     body[data-theme="liquid"]::before {
-      top: -16vw;
-      left: -10vw;
-      background: rgba(96, 165, 250, .64);
+      top: -18vw;
+      left: -12vw;
+      background: radial-gradient(circle, rgba(96, 165, 250, .62) 0%, rgba(96, 165, 250, .28) 38%, transparent 70%);
     }
 
     body[data-theme="liquid"]::after {
-      right: -13vw;
-      bottom: -18vw;
-      background: rgba(196, 181, 253, .68);
+      right: -15vw;
+      bottom: -20vw;
+      background: radial-gradient(circle, rgba(196, 181, 253, .66) 0%, rgba(196, 181, 253, .30) 38%, transparent 70%);
       animation-delay: -7s;
       animation-direction: alternate-reverse;
+    }
+
+    html.page-hidden body[data-theme="liquid"]::before,
+    html.page-hidden body[data-theme="liquid"]::after,
+    html.page-hidden body.bg-animated,
+    html.page-hidden .animate-pulse-glow::after {
+      animation-play-state: paused !important;
     }
 
     @keyframes liquidBlob {
@@ -313,35 +332,46 @@
     }
 
     html.dark body[data-theme="zen"] {
-      --page-bg:
-        radial-gradient(circle at 12% 10%, rgba(71, 85, 105, .36), transparent 28%),
-        radial-gradient(circle at 88% 88%, rgba(6, 95, 70, .30), transparent 28%),
-        linear-gradient(135deg, #18212a, #1f2937, #172025);
+      background-color: #000000;
+      background-size: auto;
+      --page-bg: linear-gradient(#000000, #000000);
 
-      --surface-bg: rgba(31, 41, 55, .90);
-      --surface-border: rgba(148, 163, 184, .18);
-      --display-bg: linear-gradient(135deg, rgba(31, 41, 55, .80), rgba(22, 32, 37, .84));
-      --slot-bg: linear-gradient(145deg, #27313e, #1e2931);
-      --slot-text: #e2e8f0;
-      --slot-shadow: rgba(0, 0, 0, .36);
+      --surface-bg: #1c1c1e;
+      --surface-border: rgba(255, 255, 255, .10);
+      --display-bg: #141416;
 
-      --winner-heading: #e2e8f0;
-      --winner-count: #cbd5e1;
-      --winner-empty: #94a3b8;
-      --winner-chip-bg: #16352b;
-      --winner-chip-border: #34d399;
-      --winner-chip-text: #bbf7d0;
+      --slot-bg: #2c2c2e;
+      --slot-text: #f5f5f7;
+      --slot-border: rgba(255, 255, 255, .10);
+      --slot-shadow: rgba(0, 0, 0, .40);
 
-      --modal-bg: rgba(30, 41, 45, .97);
-      --modal-border: rgba(100, 116, 104, .38);
-      --modal-header-bg: rgba(40, 53, 53, .72);
-      --modal-subtle-bg: rgba(39, 53, 49, .68);
-      --modal-panel-bg: rgba(30, 41, 45, .90);
-      --modal-text: #e2e8f0;
-      --modal-muted: #a7b5ad;
-      --modal-input-bg: #24302e;
-      --modal-input-text: #e2e8f0;
-      --modal-input-border: #4b635b;
+      --control-bg: #2c2c2e;
+      --control-border: rgba(255, 255, 255, .10);
+      --control-text: #f5f5f7;
+
+      --counter-bg: #2c2c2e;
+      --counter-border: rgba(255, 255, 255, .10);
+      --counter-text: #f5f5f7;
+
+      --winner-heading: #f5f5f7;
+      --winner-count: #98989d;
+      --winner-empty: #636366;
+      --winner-chip-bg: #2c2c2e;
+      --winner-chip-border: rgba(255, 255, 255, .10);
+      --winner-chip-text: #f5f5f7;
+
+      --prob-bar: #0a84ff;
+
+      --modal-bg: #1c1c1e;
+      --modal-border: rgba(255, 255, 255, .10);
+      --modal-header-bg: #161618;
+      --modal-subtle-bg: #2c2c2e;
+      --modal-panel-bg: #242426;
+      --modal-text: #f5f5f7;
+      --modal-muted: #98989d;
+      --modal-input-bg: #2c2c2e;
+      --modal-input-text: #f5f5f7;
+      --modal-input-border: rgba(255, 255, 255, .14);
     }
 
     html.dark body[data-theme="liquid"] {
@@ -759,17 +789,18 @@
       text-align: center;
       user-select: none;
       backface-visibility: hidden;
-      will-change: transform, filter, opacity;
       transition: border-color .25s ease, box-shadow .25s ease, background .35s ease;
     }
 
     .name-slot-blur {
+      will-change: transform, opacity;
       filter: blur(14px) saturate(.85);
       opacity: .78;
       transform: scale(.985);
     }
 
     .name-slot.revealing {
+      will-change: transform, opacity;
       border-color: #f59e0b;
       color: #92400e;
       background: linear-gradient(145deg, #fffbeb, #fff7ed);
@@ -1075,14 +1106,25 @@
       to { opacity: 0; transform: translateX(110%); }
     }
 
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,.42); }
-      50% { box-shadow: 0 0 20px 4px rgba(59,130,246,.17); }
+    /* 纯 GPU 合成层光晕呼吸（仅动 opacity / transform，消除每帧 box-shadow 样式重算） */
+    @keyframes pulseGlowRing {
+      0%, 100% { opacity: .45; transform: scale(.96); }
+      50% { opacity: .16; transform: scale(1.08); }
     }
 
     .animate-toast-in { animation: toastIn .34s cubic-bezier(.2,.9,.3,1) both; }
     .animate-toast-out { animation: toastOut .28s ease-in both; }
-    .animate-pulse-glow { animation: pulseGlow 2s ease-in-out infinite; }
+    .animate-pulse-glow { position: relative; }
+    .animate-pulse-glow::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: 0 0 18px 4px rgba(59,130,246,.32);
+      animation: pulseGlowRing 2s ease-in-out infinite;
+    }
+    .animate-pulse-glow.hidden::after { animation: none; }
 
     @media (max-width: 640px) {
       .name-slot {
@@ -1100,14 +1142,275 @@
 
       .startup-screen { transition-duration: .01ms; }
     }
+
+    /* =========================================================
+       禅意·白（Apple HIG 官方极简中性体系 — 置底确保完全收编所有子组件）
+       95% 纯中性黑白灰 + 5% 单一纯平 Apple 蓝 (#0071e3 / #0a84ff)
+       ========================================================= */
+    body[data-theme="zen"] .container-main {
+      border-radius: 26px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .04), 0 18px 44px rgba(0, 0, 0, .06);
+    }
+    html.dark body[data-theme="zen"] .container-main {
+      box-shadow: 0 24px 64px rgba(0, 0, 0, .65);
+    }
+
+    body[data-theme="zen"] .modal-card {
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .16);
+    }
+    html.dark body[data-theme="zen"] .modal-card {
+      box-shadow: 0 28px 72px rgba(0, 0, 0, .72);
+    }
+
+    body[data-theme="zen"] .app-header,
+    body[data-theme="zen"] .app-actions,
+    body[data-theme="zen"] .app-display,
+    body[data-theme="zen"] .app-controls {
+      border-color: rgba(0, 0, 0, .07);
+    }
+    html.dark body[data-theme="zen"] .app-header,
+    html.dark body[data-theme="zen"] .app-actions,
+    html.dark body[data-theme="zen"] .app-display,
+    html.dark body[data-theme="zen"] .app-controls {
+      border-color: rgba(255, 255, 255, .08);
+    }
+
+    body[data-theme="zen"] .app-header h1 {
+      background: none;
+      -webkit-background-clip: border-box;
+      background-clip: border-box;
+      color: #1d1d1f;
+      letter-spacing: -.03em;
+    }
+    html.dark body[data-theme="zen"] .app-header h1 { color: #f5f5f7; }
+
+    body[data-theme="zen"] #status,
+    body[data-theme="zen"] #group-label { color: #6e6e73; }
+    html.dark body[data-theme="zen"] #status,
+    html.dark body[data-theme="zen"] #group-label { color: #98989d; }
+
+    body[data-theme="zen"] .appearance-shortcut {
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, .09);
+      color: #1d1d1f;
+      background: #f5f5f7;
+      box-shadow: none;
+      transition: transform 360ms var(--zen-ease-spring), background .18s ease, border-color .18s ease;
+    }
+    body[data-theme="zen"] .appearance-shortcut:hover {
+      background: #e8e8ed;
+      border-color: rgba(0, 0, 0, .14);
+      filter: none;
+      transform: translateY(-1px);
+      box-shadow: none;
+    }
+    html.dark body[data-theme="zen"] .appearance-shortcut {
+      border-color: rgba(255, 255, 255, .12);
+      color: #f5f5f7;
+      background: #2c2c2e;
+      box-shadow: none;
+    }
+    html.dark body[data-theme="zen"] .appearance-shortcut:hover {
+      background: #3a3a3c;
+      border-color: rgba(255, 255, 255, .18);
+    }
+
+    /* 按钮：彻底去除彩虹渐变与彩色阴影，统一纯平 Apple 胶囊 */
+    body[data-theme="zen"] .btn {
+      border-width: 1px;
+      border-radius: 999px;
+      font-weight: 600;
+      box-shadow: none;
+      transition: transform 380ms var(--zen-ease-spring), background .18s ease, border-color .18s ease, color .18s ease;
+    }
+    body[data-theme="zen"] .btn:hover { transform: translateY(-1px); filter: none; }
+    body[data-theme="zen"] .btn:active { transform: scale(.96); }
+
+    body[data-theme="zen"] .btn-primary {
+      border-color: transparent;
+      color: #ffffff;
+      background: #0071e3;
+      box-shadow: none;
+    }
+    body[data-theme="zen"] .btn-primary:hover { background: #0077ed; }
+    html.dark body[data-theme="zen"] .btn-primary { background: #0a84ff; color: #ffffff; }
+    html.dark body[data-theme="zen"] .btn-primary:hover { background: #409cff; }
+
+    /* 停止点名按钮：极致克制石墨黑（深色为纯白），杜绝花哨翠绿渐变 */
+    body[data-theme="zen"] .btn-success {
+      border-color: transparent;
+      color: #ffffff;
+      background: #1d1d1f;
+      box-shadow: none;
+    }
+    body[data-theme="zen"] .btn-success:hover { background: #333336; }
+    html.dark body[data-theme="zen"] .btn-success { color: #000000; background: #f5f5f7; }
+    html.dark body[data-theme="zen"] .btn-success:hover { background: #e5e5ea; }
+
+    /* 危险按钮：纯平 Apple System Red */
+    body[data-theme="zen"] .btn-danger {
+      border-color: transparent;
+      color: #ffffff;
+      background: #ff3b30;
+      box-shadow: none;
+    }
+    body[data-theme="zen"] .btn-danger:hover { background: #e03127; }
+    html.dark body[data-theme="zen"] .btn-danger { background: #ff453a; }
+    html.dark body[data-theme="zen"] .btn-danger:hover { background: #ff6961; }
+
+    /* 次级按钮统一纯中性 Apple 灰，彻底告别青色/黄色边框 */
+    body[data-theme="zen"] .btn-info,
+    body[data-theme="zen"] .btn-warning,
+    body[data-theme="zen"] .btn-ghost {
+      color: #1d1d1f;
+      background: #f5f5f7;
+      border-color: rgba(0, 0, 0, .09);
+      box-shadow: none;
+    }
+    body[data-theme="zen"] .btn-info:hover,
+    body[data-theme="zen"] .btn-warning:hover,
+    body[data-theme="zen"] .btn-ghost:hover {
+      background: #e8e8ed;
+      border-color: rgba(0, 0, 0, .14);
+    }
+    html.dark body[data-theme="zen"] .btn-info,
+    html.dark body[data-theme="zen"] .btn-warning,
+    html.dark body[data-theme="zen"] .btn-ghost {
+      color: #f5f5f7;
+      background: #2c2c2e;
+      border-color: rgba(255, 255, 255, .10);
+      box-shadow: none;
+    }
+    html.dark body[data-theme="zen"] .btn-info:hover,
+    html.dark body[data-theme="zen"] .btn-warning:hover,
+    html.dark body[data-theme="zen"] .btn-ghost:hover {
+      background: #3a3a3c;
+      border-color: rgba(255, 255, 255, .16);
+    }
+
+    body[data-theme="zen"] .count-btn {
+      border-width: 1px;
+      border-radius: 14px;
+      box-shadow: none;
+      transition: transform 360ms var(--zen-ease-spring), background .18s ease, border-color .18s ease;
+    }
+    body[data-theme="zen"] .count-btn:hover {
+      background: #e8e8ed;
+      filter: none;
+      transform: translateY(-1px);
+      box-shadow: none;
+    }
+    html.dark body[data-theme="zen"] .count-btn:hover { background: #3a3a3c; }
+    body[data-theme="zen"] .count-btn:active { transform: scale(.94); }
+
+    body[data-theme="zen"] .counter-display {
+      border-width: 1px;
+      border-radius: 14px;
+      box-shadow: none;
+    }
+
+    /* 姓名槽位与中奖揭晓：精准 Apple 蓝细描边，去掉明黄 LUCKY 贴纸 */
+    body[data-theme="zen"] .name-slot {
+      border-width: 1px;
+      border-radius: 20px;
+      letter-spacing: -.025em;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, .05);
+    }
+    html.dark body[data-theme="zen"] .name-slot {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .42);
+    }
+
+    body[data-theme="zen"] .name-slot.revealing {
+      border-width: 2px;
+      border-color: #0071e3;
+      color: #1d1d1f;
+      background: #ffffff;
+      box-shadow: 0 12px 32px rgba(0, 113, 227, .14), 0 0 0 4px rgba(0, 113, 227, .08);
+    }
+    html.dark body[data-theme="zen"] .name-slot.revealing {
+      border-color: #0a84ff;
+      color: #f5f5f7;
+      background: #242426;
+      box-shadow: 0 12px 36px rgba(10, 132, 255, .20), 0 0 0 4px rgba(10, 132, 255, .14);
+    }
+
+    body[data-theme="zen"] .name-slot.revealing::after {
+      border: 1px solid rgba(0, 113, 227, .24);
+      color: #0071e3;
+      background: rgba(0, 113, 227, .08);
+      content: "SELECTED";
+    }
+    html.dark body[data-theme="zen"] .name-slot.revealing::after {
+      border-color: rgba(10, 132, 255, .36);
+      color: #409cff;
+      background: rgba(10, 132, 255, .16);
+    }
+
+    /* 弹窗子组件全部收编为 Apple 中性色 + 单一 Apple 蓝 */
+    body[data-theme="zen"] .winner-heading { text-shadow: none; }
+    body[data-theme="zen"] .winner-chip { border-width: 1px; box-shadow: none; }
+    body[data-theme="zen"] .winner-chip:hover { filter: none; box-shadow: none; background: #e8e8ed; }
+    html.dark body[data-theme="zen"] .winner-chip:hover { background: #3a3a3c; }
+
+    body[data-theme="zen"] .form-select:focus,
+    body[data-theme="zen"] .form-input:focus {
+      border-color: #0071e3;
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, .16);
+    }
+    html.dark body[data-theme="zen"] .form-select:focus,
+    html.dark body[data-theme="zen"] .form-input:focus {
+      border-color: #0a84ff;
+      box-shadow: 0 0 0 3px rgba(10, 132, 255, .22);
+    }
+
+    body[data-theme="zen"] .student-chip {
+      border-width: 1px;
+      border-radius: 12px;
+    }
+    body[data-theme="zen"] .student-chip.selected {
+      color: #0071e3;
+      background: rgba(0, 113, 227, .08);
+      border-color: #0071e3;
+      box-shadow: none;
+    }
+    html.dark body[data-theme="zen"] .student-chip.selected {
+      color: #64b5ff;
+      background: rgba(10, 132, 255, .16);
+      border-color: #0a84ff;
+    }
+
+    body[data-theme="zen"] .class-tag {
+      border: 1px solid rgba(0, 0, 0, .10);
+      color: #1d1d1f;
+      background: #f5f5f7;
+    }
+    html.dark body[data-theme="zen"] .class-tag {
+      border-color: rgba(255, 255, 255, .12);
+      color: #f5f5f7;
+      background: #2c2c2e;
+    }
+
+    body[data-theme="zen"] .edge-tab.active::after {
+      height: 2px;
+      background: #1d1d1f;
+      box-shadow: none;
+    }
+    html.dark body[data-theme="zen"] .edge-tab.active::after {
+      background: #f5f5f7;
+    }
+
+    body[data-theme="zen"] .animate-pulse-glow::after {
+      box-shadow: 0 0 14px 3px rgba(0, 113, 227, .26);
+    }
   </style>
 </head>
 
-<body data-theme="default" class="min-h-screen p-3 font-sans text-slate-800 antialiased dark:text-slate-100 sm:p-5">
+<body data-theme="zen" class="min-h-screen p-3 font-sans text-slate-800 antialiased dark:text-slate-100 sm:p-5">
   <!-- 初始化期间展示开屏，防止本地名单读取前的空状态闪现。 -->
-  <div id="startup-screen" class="startup-screen" role="status" aria-live="polite" aria-label="正在加载 Name Dance">
+  <div id="startup-screen" class="startup-screen" role="status" aria-live="polite" aria-label="正在加载 Name Dance 8">
     <div class="startup-mark">
-      <p class="startup-title">NAME DANCE</p>
+      <p class="startup-title">NAME DANCE 8</p>
       <p class="startup-status">LOADING ROSTER SYSTEM</p>
       <div class="startup-loader" aria-hidden="true"></div>
     </div>
@@ -1120,7 +1423,7 @@
         <div class="flex items-start justify-between gap-4">
           <div class="min-w-0 flex-1">
             <h1 class="bg-gradient-to-r from-blue-600 via-cyan-500 to-purple-600 bg-clip-text text-xl font-black leading-tight tracking-wide text-transparent sm:text-2xl">
-              Name Dance 7 <span class="text-sm font-semibold opacity-60">Plus Preview</span>
+              Name Dance 8 <span class="text-sm font-semibold opacity-60">Plus</span>
             </h1>
             <p id="status" class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">加载中…</p>
             <p id="group-label" class="mt-1 text-xs text-slate-500 dark:text-slate-400">当前分组：未选择</p>
@@ -1149,8 +1452,8 @@
 
       <section id="display-slots" class="app-display display-zone flex min-h-[180px] flex-wrap items-center justify-center gap-4 border-b border-slate-100/60 px-5 py-8 dark:border-slate-700/30 sm:gap-6 sm:px-7 sm:py-12" aria-live="polite">
         <div id="empty-state" class="py-6 text-center">
-          <div class="mb-3 inline-block text-5xl animate-pulse-glow">🎯</div>
-          <h2 class="mb-1.5 text-lg font-bold text-slate-600 dark:text-slate-300">欢迎使用 Name Dance 7 Plus Preview</h2>
+          <div class="mb-3 inline-block text-5xl">🎯</div>
+          <h2 class="mb-1.5 text-lg font-bold text-slate-600 dark:text-slate-300">欢迎使用 Name Dance 8</h2>
           <p class="mb-4 text-sm text-slate-500 dark:text-slate-400">点击「妙控中心」加载名单，即可开始点名</p>
           <button id="empty-open-advanced" type="button" class="btn btn-primary">
             <i data-lucide="settings" class="h-4 w-4"></i> 打开妙控中心
@@ -1248,9 +1551,9 @@
             <label class="modal-muted flex flex-col gap-1 text-xs font-bold">
               🎨 背景主题
               <select id="theme-select" class="form-select">
-                <option value="default">默认梦幻</option>
+                <option value="zen">禅意·白（默认 · Apple 风格）</option>
+                <option value="default">梦幻蓝紫</option>
                 <option value="candy">梦幻糖果</option>
-                <option value="zen">禅意·白</option>
                 <option value="liquid">Liquid Glass · 液态玻璃</option>
               </select>
             </label>
@@ -1489,7 +1792,7 @@
     "use strict";
 
     const STORAGE_KEY = "nd7_secure_store_v7";
-    const STORAGE_VERSION = 7;
+    const STORAGE_VERSION = 8;
 
     const DrawStatus = Object.freeze({
       IDLE: "idle",
@@ -1508,7 +1811,7 @@
       history: [],
       settings: {
         darkMode: false,
-        theme: "default",
+        theme: "zen",
         fx: "mixed",
         rollSpeed: "normal",
         bgAnimate: false,
@@ -1531,9 +1834,15 @@
       rollingRaf: null,
       rollingLastTime: 0,
       audioCtx: null,
+      audioSuspendTimer: null,
       particles: [],
       fxRaf: null,
-      fxStopTimer: null
+      fxStopTimer: null,
+      fxResizeTimer: null,
+      saveTimer: null,
+      previewRaf: null,
+      studentListCache: null,
+      studentMapCache: null
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1579,8 +1888,8 @@
       return `${prefix}-${Date.now().toString(36)}-${index + 1}-${safeName}`;
     }
 
-    function refreshIcons() {
-      if (window.lucide) lucide.createIcons();
+    function refreshIcons(scope) {
+      if (window.renderNamedanceIcons) window.renderNamedanceIcons(scope);
     }
 
     function showToast(message, type = "info", duration = 3000) {
@@ -1664,9 +1973,11 @@
          })
          .filter((roster) => roster.students.length);
 
-      /* 兼容旧版本移除的纯白主题 */
+      /* 兼容旧版本移除的纯白主题，并将 v7 默认主题平滑升级为新版苹果禅意·白 */
       if (store.settings.theme === "white") {
-        store.settings.theme = "default";
+        store.settings.theme = "zen";
+      } else if (Number(raw.version || 0) < 8 && store.settings.theme === "default") {
+        store.settings.theme = "zen";
       }
 
       if (!store.settings.fx) {
@@ -1698,6 +2009,10 @@
     }
 
     function saveStore() {
+      if (state.saveTimer) {
+        clearTimeout(state.saveTimer);
+        state.saveTimer = null;
+      }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.store));
       } catch {
@@ -1705,12 +2020,44 @@
       }
     }
 
+    function saveStoreDebounced(delay = 240) {
+      if (state.saveTimer) clearTimeout(state.saveTimer);
+      state.saveTimer = setTimeout(() => {
+        state.saveTimer = null;
+        saveStore();
+      }, delay);
+    }
+
+    function invalidateStudentIndex() {
+      state.studentListCache = null;
+      state.studentMapCache = null;
+    }
+
+    function ensureStudentIndex() {
+      if (state.studentListCache && state.studentMapCache) return;
+      const list = [];
+      const map = new Map();
+      const rosters = state.store.rosters;
+      for (let i = 0; i < rosters.length; i += 1) {
+        const students = rosters[i].students;
+        for (let j = 0; j < students.length; j += 1) {
+          const s = students[j];
+          list.push(s);
+          map.set(s.id, s);
+        }
+      }
+      state.studentListCache = list;
+      state.studentMapCache = map;
+    }
+
     function allStudents() {
-      return state.store.rosters.flatMap((roster) => roster.students);
+      ensureStudentIndex();
+      return state.studentListCache;
     }
 
     function getStudent(id) {
-      return allStudents().find((student) => student.id === id) || null;
+      ensureStudentIndex();
+      return state.studentMapCache.get(id) || null;
     }
 
     function getMeta(id) {
@@ -1807,22 +2154,41 @@
       return result;
     }
 
+    /* 局部不重复抽样 O(K)，避免滚动期间每帧拷贝并洗牌整份名单 */
     function visualSample(pool, count) {
-      const copy = [...pool];
+      const len = pool.length;
+      const take = Math.min(count, len);
+      if (take <= 0) return [];
+      if (take === 1) return [pool[Math.floor(Math.random() * len)]];
 
-      for (let index = copy.length - 1; index > 0; index -= 1) {
-        const randomIndex = Math.floor(Math.random() * (index + 1));
-        [copy[index], copy[randomIndex]] = [copy[randomIndex], copy[index]];
+      const picked = [];
+      const used = new Set();
+      if (take * 2 < len) {
+        while (picked.length < take) {
+          const idx = Math.floor(Math.random() * len);
+          if (!used.has(idx)) {
+            used.add(idx);
+            picked.push(pool[idx]);
+          }
+        }
+        return picked;
       }
 
-      return copy.slice(0, Math.min(count, copy.length));
+      const copy = pool.slice();
+      for (let index = 0; index < take; index += 1) {
+        const randomIndex = index + Math.floor(Math.random() * (len - index));
+        const temp = copy[index];
+        copy[index] = copy[randomIndex];
+        copy[randomIndex] = temp;
+      }
+      return copy.slice(0, take);
     }
 
     /* =========================
        主题与主界面渲染
        ========================= */
     function applyTheme() {
-      const theme = state.store.settings.theme || "default";
+      const theme = state.store.settings.theme || "zen";
       document.body.dataset.theme = theme;
 
       $("bg-animate-toggle").disabled = theme === "zen";
@@ -1881,6 +2247,7 @@
         return;
       }
 
+      const fragment = document.createDocumentFragment();
       state.currentRoundIds.forEach((id, index) => {
         const chip = createElement(
           "span",
@@ -1891,8 +2258,9 @@
         chip.title = studentLabel(id, true);
         chip.style.animation = `chipIn .3s ${Math.min(index * 45, 450)}ms cubic-bezier(.175,.885,.32,1.275) both`;
 
-        winnersListEl.appendChild(chip);
+        fragment.appendChild(chip);
       });
+      winnersListEl.appendChild(fragment);
 
       winnersCountEl.textContent = `${state.currentRoundIds.length} 人`;
     }
@@ -1935,6 +2303,12 @@
         if (!state.audioCtx) {
           state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         }
+        if (state.audioCtx.state === "suspended") {
+          state.audioCtx.resume().catch(() => {});
+        }
+        if (state.audioSuspendTimer) {
+          clearTimeout(state.audioSuspendTimer);
+        }
 
         const oscillator = state.audioCtx.createOscillator();
         const gain = state.audioCtx.createGain();
@@ -1947,8 +2321,19 @@
 
         oscillator.connect(gain);
         gain.connect(state.audioCtx.destination);
+        oscillator.onended = () => {
+          oscillator.disconnect();
+          gain.disconnect();
+        };
         oscillator.start();
         oscillator.stop(state.audioCtx.currentTime + duration);
+
+        /* 空闲 10 秒后自动休眠音频线程，节省后台资源 */
+        state.audioSuspendTimer = setTimeout(() => {
+          if (state.audioCtx && state.audioCtx.state === "running") {
+            state.audioCtx.suspend().catch(() => {});
+          }
+        }, 10000);
       } catch {
         /* 不影响主流程 */
       }
@@ -2021,14 +2406,18 @@
 
       updateSlotTexts(resultIds);
 
-      state.slotNodes.forEach((slot, index) => {
+      /* 读写分离：批量删类 → 单次重排 → 批量加类，避免 N 次强制回流 */
+      state.slotNodes.forEach((slot) => {
         slot.classList.remove("name-slot-blur", "revealing");
-        void slot.offsetWidth;
+      });
+      void displaySlotsEl.offsetWidth;
+      state.slotNodes.forEach((slot, index) => {
         slot.style.animationDelay = `${index * 95}ms`;
         slot.classList.add("revealing");
       });
 
       const availableSet = new Set(availableIds());
+      const resultSet = new Set(resultIds);
 
       resultIds.forEach((id) => {
         availableSet.delete(id);
@@ -2036,7 +2425,7 @@
       });
 
       activeIds().forEach((id) => {
-        if (!resultIds.includes(id)) {
+        if (!resultSet.has(id)) {
           const meta = getMeta(id);
           meta.fairnessDebt = Math.max(0, meta.fairnessDebt - .15);
         }
@@ -2094,7 +2483,7 @@
     }
 
     /* =========================
-       Canvas 抽取特效
+       Canvas 抽取特效（按需分配显存、播完立即归零释放、粒子纯数据零 GC）
        ========================= */
     function resizeCanvas() {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -2109,7 +2498,17 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
+    function releaseCanvas() {
+      if (canvas.width !== 0 || canvas.height !== 0) {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+      canvas.style.width = "";
+      canvas.style.height = "";
+    }
+
     function clearCanvas() {
+      if (!canvas.width || !canvas.height) return;
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -2122,24 +2521,52 @@
 
       state.fxRaf = null;
       state.fxStopTimer = null;
-      state.particles = [];
-      clearCanvas();
+      state.particles.length = 0;
+      releaseCanvas();
     }
 
     function animateFX() {
       clearCanvas();
       const now = performance.now();
+      const list = state.particles;
+      let i = list.length;
 
-      state.particles = state.particles.filter((particle) => {
-        if (now >= particle.deadline) return false;
-        particle.draw(now);
-        return true;
-      });
+      while (i > 0) {
+        i -= 1;
+        const p = list[i];
+        if (now >= p.deadline) {
+          list[i] = list[list.length - 1];
+          list.pop();
+          continue;
+        }
+        const frame = (now - p.start) / 16.67;
+        const px = p.x + p.vx * frame;
+        const py = p.y + p.vy * frame + p.g * frame * frame;
+        const ratio = (p.deadline - now) / p.life;
 
-      if (state.particles.length) {
+        if (p.kind === 0) {
+          ctx.globalAlpha = ratio > 0 ? ratio : 0;
+          ctx.fillStyle = p.color;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(p.rot + p.vrot * frame);
+          ctx.fillRect(-p.halfW, -p.halfH, p.w, p.h);
+          ctx.restore();
+        } else {
+          ctx.globalAlpha = ratio > 0 ? Math.pow(ratio, 1.35) : 0;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(px, py, 2.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      if (list.length) {
         state.fxRaf = requestAnimationFrame(animateFX);
       } else {
         state.fxRaf = null;
+        releaseCanvas();
       }
     }
 
@@ -2153,29 +2580,24 @@
         const speed = (2 + Math.random() * 5) * Math.max(.88, scale * .72);
         const life = 820 + Math.random() * 620;
         const size = (3 + Math.random() * 3) * Math.max(.9, scale * .72);
-        const velocityX = Math.cos(angle) * speed;
-        const velocityY = Math.sin(angle) * speed - 3.5;
-        const gravity = .1 + Math.random() * .08;
-        const rotation = Math.random() * Math.PI;
-        const rotationSpeed = (Math.random() - .5) * .22;
-        const color = colors[index % colors.length];
 
         state.particles.push({
+          kind: 0,
+          start: now,
+          life,
           deadline: now + life,
-          draw(time) {
-            const frame = (time - now) / 16.67;
-            const px = x + velocityX * frame;
-            const py = y + velocityY * frame + gravity * frame * frame * .5;
-            const alpha = Math.max(0, (now + life - time) / life);
-
-            ctx.save();
-            ctx.globalAlpha = alpha;
-            ctx.fillStyle = color;
-            ctx.translate(px, py);
-            ctx.rotate(rotation + rotationSpeed * frame);
-            ctx.fillRect(-size / 2, -size / 2, size, size * 1.4);
-            ctx.restore();
-          }
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3.5,
+          g: (.1 + Math.random() * .08) * .5,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - .5) * .22,
+          w: size,
+          h: size * 1.4,
+          halfW: size / 2,
+          halfH: size * .7,
+          color: colors[index % colors.length]
         });
       }
     }
@@ -2188,25 +2610,18 @@
         const angle = Math.random() * Math.PI * 2;
         const speed = (2.5 + Math.random() * 2.6) * Math.max(.88, scale * .76);
         const life = 900 + Math.random() * 420;
-        const velocityX = Math.cos(angle) * speed;
-        const velocityY = Math.sin(angle) * speed;
 
         state.particles.push({
+          kind: 1,
+          start: now,
+          life,
           deadline: now + life,
-          draw(time) {
-            const frame = (time - now) / 16.67;
-            const px = x + velocityX * frame;
-            const py = y + velocityY * frame + .05 * frame * frame;
-            const alpha = Math.max(0, Math.pow((now + life - time) / life, 1.35));
-
-            ctx.save();
-            ctx.globalAlpha = alpha;
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.arc(px, py, 2.35, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          g: .05,
+          color
         });
       }
     }
@@ -2387,6 +2802,7 @@
 
       const removedIds = new Set(rosters.flatMap((roster) => roster.students.map((student) => student.id)));
       state.store.rosters = state.store.rosters.filter((roster) => !predicate(roster));
+      invalidateStudentIndex();
       state.draftSelectedIds = new Set([...state.draftSelectedIds].filter((id) => !removedIds.has(id)));
       state.store.activeStudentIds = state.store.activeStudentIds.filter((id) => !removedIds.has(id));
       state.store.availableStudentIds = state.store.availableStudentIds.filter((id) => !removedIds.has(id));
@@ -2439,6 +2855,7 @@
         const removedTrialCount = removeRosters((item) => item.isTrial);
 
         state.store.rosters.push(roster);
+        invalidateStudentIndex();
 
         roster.students.forEach((student) => {
           getMeta(student.id);
@@ -2512,6 +2929,7 @@
           return classCompare || a.name.localeCompare(b.name, "zh-Hans-CN");
         });
 
+      const fragment = document.createDocumentFragment();
       students.forEach((student) => {
         const chip = createElement(
           "button",
@@ -2519,31 +2937,22 @@
         );
 
         chip.type = "button";
+        chip.dataset.studentId = student.id;
         chip.append(
           createElement("span", "block truncate", student.name),
           createElement("span", "modal-muted mt-0.5 block truncate text-[10px]", student.className)
         );
 
-        chip.addEventListener("click", () => {
-          if (state.draftSelectedIds.has(student.id)) {
-            state.draftSelectedIds.delete(student.id);
-          } else {
-            state.draftSelectedIds.add(student.id);
-          }
-
-          applyRange({ close: false, notify: false });
-          renderStudentGrid();
-        });
-
-        grid.appendChild(chip);
+        fragment.appendChild(chip);
       });
 
       if (!students.length) {
-        grid.appendChild(
+        fragment.appendChild(
           createElement("div", "modal-muted col-span-full py-8 text-center text-sm", "没有符合条件的学生")
         );
       }
 
+      grid.appendChild(fragment);
       updateSelectedCount();
     }
 
@@ -2684,6 +3093,7 @@
       const ids = availableIds();
       const probabilities = probabilityMap(ids);
 
+      const fragment = document.createDocumentFragment();
       ids
         .slice()
         .sort((a, b) => probabilities[b] - probabilities[a])
@@ -2700,12 +3110,13 @@
             )
           );
 
-          container.appendChild(row);
+          fragment.appendChild(row);
         });
 
       if (!ids.length) {
-        container.appendChild(createElement("p", "modal-muted py-4 text-center text-sm", "暂无可抽取学生"));
+        fragment.appendChild(createElement("p", "modal-muted py-4 text-center text-sm", "暂无可抽取学生"));
       }
+      container.appendChild(fragment);
     }
 
     /* =========================
@@ -2741,20 +3152,22 @@
       return counts;
     }
 
+    const dateFormatter = new Intl.DateTimeFormat("zh-CN", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false
+    });
+
     function formatDate(value) {
       const date = new Date(value);
 
       if (Number.isNaN(date.getTime())) return String(value);
 
-      return new Intl.DateTimeFormat("zh-CN", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
-      }).format(date);
+      return dateFormatter.format(date);
     }
 
     function renderProbabilityList() {
@@ -2773,6 +3186,7 @@
         return;
       }
 
+      const fragment = document.createDocumentFragment();
       sorted.forEach((id) => {
         const meta = getMeta(id);
         const card = createElement("article", "modal-panel rounded-lg border p-2");
@@ -2802,8 +3216,9 @@
           )
         );
 
-        container.appendChild(card);
+        fragment.appendChild(card);
       });
+      container.appendChild(fragment);
     }
 
     function renderHistoryList() {
@@ -2817,6 +3232,7 @@
         return;
       }
 
+      const fragment = document.createDocumentFragment();
       records.forEach((record) => {
         const card = createElement(
           "article",
@@ -2845,17 +3261,12 @@
         );
 
         remove.type = "button";
-
-        remove.addEventListener("click", () => {
-          state.store.history = state.store.history.filter((item) => item.id !== record.id);
-          saveStore();
-          renderHistoryList();
-          showToast("已删除该记录。", "success", 1800);
-        });
+        remove.dataset.deleteHistoryId = record.id;
 
         card.append(content, remove);
-        container.appendChild(card);
+        fragment.appendChild(card);
       });
+      container.appendChild(fragment);
     }
 
     function renderAnalysis() {
@@ -2992,7 +3403,7 @@
       const link = document.createElement("a");
 
       link.href = url;
-      link.download = `NameDance7_History_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `NameDance8_History_${new Date().toISOString().slice(0, 10)}.csv`;
 
       document.body.appendChild(link);
       link.click();
@@ -3234,6 +3645,7 @@
           if (!hasTrialRoster()) {
             const roster = createTrialRoster();
             state.store.rosters.push(roster);
+            invalidateStudentIndex();
             roster.students.forEach((student) => {
               getMeta(student.id);
               state.draftSelectedIds.add(student.id);
@@ -3271,6 +3683,7 @@
         if (!confirm("确认清空全部导入名单？当前点名范围和本轮幸运儿也会清空。")) return;
 
         state.store.rosters = [];
+        invalidateStudentIndex();
         state.store.activeGroupName = "未选择";
         state.store.activeStudentIds = [];
         state.store.availableStudentIds = [];
@@ -3291,7 +3704,41 @@
         showToast("已清空全部导入名单。", "success");
       });
 
-      $("filter-input").addEventListener("input", renderStudentGrid);
+      let filterTimer = null;
+      $("filter-input").addEventListener("input", () => {
+        if (filterTimer) clearTimeout(filterTimer);
+        filterTimer = setTimeout(() => {
+          filterTimer = null;
+          renderStudentGrid();
+        }, 80);
+      });
+
+      /* 学生网格单次事件委托：点击仅原地切换状态，避免重建整张网格 */
+      $("student-grid").addEventListener("click", (event) => {
+        const chip = event.target.closest("button[data-student-id]");
+        if (!chip) return;
+        const id = chip.dataset.studentId;
+        if (state.draftSelectedIds.has(id)) {
+          state.draftSelectedIds.delete(id);
+          chip.classList.remove("selected");
+        } else {
+          state.draftSelectedIds.add(id);
+          chip.classList.add("selected");
+        }
+        updateSelectedCount();
+        applyRange({ close: false, notify: false });
+      });
+
+      /* 历史记录列表单次事件委托：消除逐条绑定的闭包监听器 */
+      $("history-list").addEventListener("click", (event) => {
+        const btn = event.target.closest("button[data-delete-history-id]");
+        if (!btn) return;
+        const recordId = btn.dataset.deleteHistoryId;
+        state.store.history = state.store.history.filter((item) => item.id !== recordId);
+        saveStore();
+        renderHistoryList();
+        showToast("已删除该记录。", "success", 1800);
+      });
 
       $("select-all").addEventListener("click", () => {
         state.draftSelectedIds = new Set(allStudents().map((student) => student.id));
@@ -3326,18 +3773,26 @@
         renderStrategyPreview();
       });
 
+      function scheduleStrategyPreview() {
+        if (state.previewRaf) return;
+        state.previewRaf = requestAnimationFrame(() => {
+          state.previewRaf = null;
+          renderStrategyPreview();
+        });
+      }
+
       $("fair-k-input").addEventListener("input", (event) => {
         state.store.settings.fairnessStrength = Number(event.target.value);
         $("fair-k-label").textContent = Number(event.target.value).toFixed(2);
-        saveStore();
-        renderStrategyPreview();
+        saveStoreDebounced();
+        scheduleStrategyPreview();
       });
 
       $("sensitivity-input").addEventListener("input", (event) => {
         state.store.settings.sensitivity = Number(event.target.value);
         $("sensitivity-label").textContent = Number(event.target.value).toFixed(1);
-        saveStore();
-        renderStrategyPreview();
+        saveStoreDebounced();
+        scheduleStrategyPreview();
       });
 
       $("preview-weights-btn").addEventListener("click", renderStrategyPreview);
@@ -3375,6 +3830,8 @@
       });
 
       document.addEventListener("visibilitychange", () => {
+        document.documentElement.classList.toggle("page-hidden", document.hidden);
+        if (document.hidden && state.saveTimer) saveStore();
         if (document.hidden && state.status === DrawStatus.ROLLING) {
           if (state.rollingRaf) cancelAnimationFrame(state.rollingRaf);
 
@@ -3390,7 +3847,18 @@
         }
       });
 
-      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("pagehide", () => {
+        if (state.saveTimer) saveStore();
+      });
+
+      window.addEventListener("resize", () => {
+        if (!state.fxRaf) return;
+        if (state.fxResizeTimer) clearTimeout(state.fxResizeTimer);
+        state.fxResizeTimer = setTimeout(() => {
+          state.fxResizeTimer = null;
+          if (state.fxRaf) resizeCanvas();
+        }, 120);
+      }, { passive: true });
     }
 
     /* =========================
@@ -3398,6 +3866,7 @@
        ========================= */
     function initialize() {
       state.store = loadStore();
+      invalidateStudentIndex();
 
       const validIds = new Set(allStudents().map((student) => student.id));
 
@@ -3421,7 +3890,7 @@
 
       applyDarkMode();
       applyTheme();
-      resizeCanvas();
+      releaseCanvas();
 
       bindEvents();
       populateWeightSelect();
@@ -3434,10 +3903,14 @@
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const completeStartup = () => {
-        $("startup-screen").classList.add("is-complete");
+        const startup = $("startup-screen");
+        startup.classList.add("is-complete");
 
-        /* 开屏先退出，再播放已存在的主界面分层入场。 */
-        setTimeout(() => document.body.classList.add("app-ready"), reduceMotion ? 0 : 420);
+        /* 开屏先退出，再播放已存在的主界面分层入场；结束后彻底关闭开屏层渲染。 */
+        setTimeout(() => {
+          document.body.classList.add("app-ready");
+          startup.style.display = "none";
+        }, reduceMotion ? 0 : 420);
       };
 
       /* 保留足够短的品牌开屏时间，同时确保名单状态已完全渲染后才显示主界面。 */

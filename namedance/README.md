@@ -1,10 +1,10 @@
 
-# Name Dance 7 Plus Preview
+# Name Dance 8
 
-> **极致轻量、绝对公平、开箱即用的纯前端课堂/会议点名系统。**
+> **极致轻量、绝对公平、完全离线可用的纯前端课堂/会议点名系统。**
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Version](https://img.shields.io/badge/version-7.0.0%20Plus-brightgreen.svg)
+![Version](https://img.shields.io/badge/version-8.0.0-brightgreen.svg)
 ![Frontend](https://img.shields.io/badge/frontend-Vanilla%20JS-orange.svg)
 ![Deployment](https://img.shields.io/badge/deployment-Zero%20Config-ff69b4.svg)
 
@@ -12,7 +12,7 @@
 
 ## 🌟 项目简介
 
-**Name Dance 7** 是一套专为教育工作者、培训师和会议主持人打造的现代化点名系统。它完全运行在浏览器端，**无需后端服务器、无需安装依赖、无需构建打包**。
+**Name Dance 8** 是一套专为教育工作者、培训师和会议主持人打造的现代化点名系统。它完全运行在浏览器端，**无需后端服务器、无需安装依赖、无需外网 CDN**。
 
 项目创新性地采用了 **“主程序 + 名单工坊”的双文件解耦架构**，将现场展示的极致流畅与数据管理的复杂逻辑完美分离。配合自研的**公平负担抽取算法**与惊艳的**液态玻璃 (Liquid Glass) UI**，为您带来前所未有的点名体验。
 
@@ -20,7 +20,7 @@
 
 ## ✨ 核心特性
 
-### 🎯 主程序 (Name Dance 7 Plus)
+### 🎯 主程序 (Name Dance 8)
 - **⚖️ 公平负担算法**：引入“公平债务”模型，被抽中者概率自动降低，未抽中者概率缓慢回升，彻底解决传统随机点名导致的不公问题。
 - **🎨 液态玻璃主题**：完美复刻 Apple Vision Pro / iOS 18 的 Liquid Glass 质感，支持 4 种主题（默认、糖果、禅意、液态玻璃）与深浅色模式无缝切换。
 - **🎆 原生 Canvas 特效**：零依赖实现彩带、烟花、火花等 60fps 粒子特效，配合细腻的“模糊到清晰”开奖动画，仪式感拉满。
@@ -50,7 +50,7 @@
 
 ## 🧠 核心算法：公平负担模型
 
-传统的 `Math.random()` 无法保证长期的绝对公平。Name Dance 7 引入了动态权重抑制算法：
+传统的 `Math.random()` 无法保证长期的绝对公平。Name Dance 8 引入了动态权重抑制算法：
 
 $$ W_{eff} = \left( W_{base} \times \frac{1}{1 + Debt \times K} \right)^S $$
 
@@ -88,8 +88,8 @@ Name-Dance-7/
 本项目坚持 **“极简主义”**，未使用任何现代前端框架（React/Vue）和构建工具（Webpack/Vite），将原生 Web 技术发挥到极致：
 
 - **核心逻辑**：Vanilla JavaScript (ES6+)
-- **样式系统**：Tailwind CSS (CDN) + CSS Custom Properties (变量)
-- **图标库**：Lucide Icons
+- **样式系统**：预编译静态 Tailwind CSS + CSS Custom Properties（零运行时编译，完全离线可用）
+- **图标库**：内联轻量 SVG 图标集（仅打包实际使用的 20 个图标）
 - **现代 Web APIs**：
   - `Canvas 2D` (粒子特效)
   - `Web Audio API` (合成提示音效)
