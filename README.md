@@ -38,18 +38,15 @@ GitHub Pages 地址也可以直接访问：
 
 主页不是传统的静态作品集，而是一个可以直接启动应用的数字工作台。
 
-- 使用 Canvas 绘制 ZIUI Tech 四三角形 Logo
-- 带有品牌揭示、加载状态和跳过操作的开屏动画
-- Canvas 粒子环境与指针避让效果
-- CSS 透视、景深和视差构成的 2.5D 品牌核心
-- 液态玻璃风格导航、浮层和项目入口
-- BiliBili 视频下载工具入口
-- 蹭饭大富翁双版本选择菜单
-- 哈基米 2048 快速启动入口、作品卡片与搜索入口
-- 项目搜索与快速启动面板
-- 明暗主题切换、系统偏好识别及本地偏好保存
+- 使用轻量内联 SVG 绘制 ZIUI Tech 四三角形标志，零画布开销、任意缩放锐利
+- 极简大留白单焦点首屏，无阻塞开屏动画、无后台常驻粒子循环，静止态零 CPU / GPU 空转
+- 苹果风非对称便当盒网格（Bento Grid）展示开源工程与纯代码极简窗口示意
+- 统一 2×2 作品与工具入口（Name Dance、蹭饭大富翁双版本、哈基米 2048、BiliBili 下载）
+- 原生 CSS `linear()` 弹簧微交互曲线（附标准缓动回退）
+- 项目搜索与快速启动面板（`Ctrl / ⌘ K`）
+- 高对比明暗主题切换、系统偏好识别及本地偏好保存
 - 桌面、平板和手机响应式布局
-- `prefers-reduced-motion` 动效降级和 `backdrop-filter` 回退
+- `prefers-reduced-motion`、`prefers-reduced-transparency`、`forced-colors` 与 `backdrop-filter` 回退
 
 ### Name Dance 7 Plus
 
@@ -98,8 +95,8 @@ BiliBili 视频下载工具是一个纯前端实现的 B 站视频直链提取�
 | --- | --- |
 | 页面结构 | Semantic HTML5 |
 | 视觉与布局 | CSS Custom Properties、Grid、Flexbox、Media Queries |
-| 动效与交互 | Vanilla JavaScript、requestAnimationFrame、Intersection Observer |
-| 图形 | Canvas 2D |
+| 动效与交互 | Vanilla JavaScript、CSS `linear()` 弹簧曲线、单次 Intersection Observer |
+| 图形 | 内联矢量 SVG |
 | 状态保存 | Local Storage |
 | 本地预览 | Node.js 原生 HTTP 模块 |
 | 部署 | GitHub Pages / 静态文件托管 |

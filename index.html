@@ -5,432 +5,428 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f5f5f7" id="themeColorMeta">
   <meta name="description" content="ZIUI Tech - ZIUI（张子宇）的个人数字工作室：AI Agent、浏览器自动化、Rust 桌面应用与独立 Web 交互产品。">
-  <title>ZIUI Tech | Digital Studio</title><link rel="icon" type="image/x-icon" href="favicon.ico"/>
-  <link rel="stylesheet" href="./styles.css?v=20261212">
-  <script src="./app.js?v=20261212" defer></script>
+  <title>ZIUI Tech · 个人数字工作室</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="stylesheet" href="./styles.css?v=20261223c">
+  <script src="./app.js?v=20261223c" defer></script>
 </head>
 <body class="no-js">
   <a class="skip-link" href="#main">跳到主要内容</a>
-  <canvas class="particle-field" id="particleField" aria-hidden="true"></canvas>
 
-  <dialog class="splash" id="splash" aria-labelledby="intro-title" hidden>
-    <button class="splash-skip" id="skipIntro" type="button">跳过</button>
-    <div class="splash-center">
-      <div class="splash-mark-wrap">
-        <canvas class="logo-canvas splash-mark" data-logo="intro" width="800" height="800" aria-hidden="true"></canvas>
-      </div>
-      <p class="splash-kicker">INDEPENDENT DIGITAL STUDIO</p>
-      <p class="splash-title" id="intro-title">ZIUI TECH</p>
-      <p class="splash-status" id="splashStatus">把想法，拼成作品。</p>
-      <div class="splash-progress" aria-hidden="true"><span id="splashProgress"></span></div>
-    </div>
-    <div class="splash-index">EST. 2026 / CN</div>
-  </dialog>
+  <!-- 单次定义的内联矢量四色标志，零 Canvas 负担 -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="ziui-mark" viewBox="0 0 100 100">
+        <polygon points="48.125,18.125 48.125,48.125 28.125,48.125" fill="#FFD93D" stroke="var(--logo-stroke)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <polygon points="81.875,48.125 51.875,48.125 51.875,28.125" fill="#FFB3D9" stroke="var(--logo-stroke)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <polygon points="18.125,51.875 48.125,51.875 48.125,71.875" fill="#B3E0FF" stroke="var(--logo-stroke)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <polygon points="51.875,81.875 51.875,51.875 71.875,51.875" fill="#B3FFD9" stroke="var(--logo-stroke)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
 
-  <header class="site-header" id="siteHeader">
+  <header class="site-header glass-capsule" id="siteHeader">
     <a class="brand" href="#home" aria-label="返回 ZIUI Tech 首页">
-      <canvas class="logo-canvas brand-logo" data-logo="static" width="800" height="800" aria-hidden="true"></canvas>
-      <span class="brand-name">ZIUI TECH</span>
+      <svg class="brand-logo" width="30" height="30" aria-hidden="true"><use href="#ziui-mark"/></svg>
+      <span class="brand-name">ZIUI Tech</span>
     </a>
 
-    <nav class="desktop-nav" aria-label="主导航">
-      <a href="#opensource">开源</a>
-      <a href="#projects">作品</a>
-      <a href="#tools">工具</a>
-      <a href="#about">关于</a>
+    <nav class="desktop-nav" id="desktopNav" aria-label="主导航">
+      <span class="nav-lens" id="navLens" aria-hidden="true"></span>
+      <a href="#opensource" data-section="opensource">开源</a>
+      <a href="#projects" data-section="projects">作品</a>
+      <a href="#about" data-section="about">关于</a>
     </nav>
 
     <div class="header-actions">
-      <span class="system-status">独立数字工作室</span>
-      <button class="icon-button" id="openSearch" type="button" aria-label="搜索与快速启动" aria-haspopup="dialog" aria-controls="commandPalette" title="搜索与快速启动 · Ctrl / ⌘ K" hidden>
-        <span class="search-icon" aria-hidden="true"></span>
+      <button class="search-trigger glass-pill" id="openSearch" type="button" aria-label="搜索与快速启动" aria-haspopup="dialog" aria-controls="commandPalette" title="搜索项目（Ctrl / ⌘ K）" hidden>
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M13.8 13.8L17.5 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="search-trigger-label">搜索</span>
+        <kbd class="kbd-hint" aria-hidden="true">⌘K</kbd>
       </button>
-      <button class="icon-button" id="themeToggle" type="button" aria-label="切换明暗主题" title="切换明暗主题" hidden>
-        <span class="theme-icon" aria-hidden="true"></span>
+
+      <button class="icon-button glass-pill" id="themeToggle" type="button" aria-label="切换明暗主题" title="切换明暗主题" hidden>
+        <svg class="ui-icon theme-icon-moon" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M16.5 12.6A6.8 6.8 0 0 1 7.4 3.5a6.8 6.8 0 1 0 9.1 9.1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        </svg>
+        <svg class="ui-icon theme-icon-sun" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
       </button>
-      <button class="icon-button menu-toggle" id="mobileMenuToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobileNav" title="打开导航菜单" hidden>
-        <span class="menu-icon" aria-hidden="true"></span>
+
+      <button class="icon-button glass-pill menu-toggle" id="mobileMenuToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobileNav" title="打开导航菜单" hidden>
+        <span class="menu-lines" aria-hidden="true"></span>
       </button>
     </div>
+
     <nav class="mobile-nav" id="mobileNav" aria-label="移动端导航">
-      <a href="#opensource">开源</a>
-      <a href="#projects">作品</a>
-      <a href="#tools">工具</a>
-      <a href="#about">关于</a>
+      <a href="#opensource">开源工程</a>
+      <a href="#projects">作品与工具</a>
+      <a href="#about">关于工作室</a>
     </nav>
   </header>
 
   <main id="main" tabindex="-1">
-    <section class="launchpad" id="home" aria-labelledby="studio-title">
-      <div class="launch-grid" aria-hidden="true"></div>
-
-      <div class="launch-copy reveal">
-        <p class="section-label">独立创作，自由探索。</p>
-        <h1 id="studio-title">ZIUI<br>TECH</h1>
-        <p class="launch-summary">把想法做成有生命的界面。</p>
-        <p class="launch-description">AI Agent 与浏览器自动化、Rust 轻量桌面应用，以及带一点玩心的独立 Web 交互产品。</p>
+    <!-- 1. 液态玻璃光学聚焦首屏（纯静态光学背景 + 瞬态扫光玻璃徽章） -->
+    <section class="hero" id="home" aria-labelledby="studio-title">
+      <div class="hero-optics" aria-hidden="true">
+        <span class="optic-orb optic-orb-a"></span>
+        <span class="optic-orb optic-orb-b"></span>
+        <span class="optic-orb optic-orb-c"></span>
+      </div>
+      <div class="hero-inner">
+        <div class="hero-badge glass-lens-card" data-spotlight aria-hidden="true">
+          <span class="glass-sheen"></span>
+          <svg class="hero-logo" width="66" height="66" viewBox="0 0 100 100"><use href="#ziui-mark"/></svg>
+        </div>
+        <p class="eyebrow hero-pill">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          ZIUI Tech · 个人数字工作室
+        </p>
+        <h1 class="hero-title" id="studio-title">把想法，做成有生命的界面。</h1>
+        <p class="hero-subtitle">专注 AI Agent、浏览器自动化、Rust 轻量桌面应用，以及克制而有玩心的独立 Web 交互产品。</p>
         <div class="hero-actions">
-          <a class="primary-button" href="#quick-launch-title">打开应用 <span aria-hidden="true">↓</span></a>
-          <a class="secondary-button" href="#about">认识工作室 <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-primary" href="#opensource">
+            <span>浏览作品</span>
+            <span class="btn-sheen" aria-hidden="true"></span>
+          </a>
+          <button class="btn btn-glass" id="heroSearch" type="button" aria-haspopup="dialog" aria-controls="commandPalette" hidden>
+            <span>快速启动</span>
+            <kbd class="kbd-inline" aria-hidden="true">⌘K</kbd>
+          </button>
+          <a class="btn btn-glass hero-fallback-link" href="#projects">在线工具</a>
         </div>
       </div>
-
-      <div class="core-stage reveal" id="coreStage">
-        <div class="core-plane core-plane-back"></div>
-        <div class="core-plane core-plane-mid"></div>
-        <div class="core-logo-shell">
-          <canvas class="logo-canvas core-logo" data-logo="static" width="800" height="800" aria-label="ZIUI Tech 四三角形标志"></canvas>
-        </div>
-        <span class="core-caption">四种颜色，无限想法。</span>
-      </div>
-
-      <div class="quick-launch reveal" aria-labelledby="quick-launch-title">
-        <div class="quick-launch-head">
-          <div>
-            <p class="section-label">LAUNCHPAD</p>
-            <h2 id="quick-launch-title">快速启动</h2>
-          </div>
-          <p>选一个，开始探索 <span aria-hidden="true">↘</span></p>
-        </div>
-
-        <div class="launch-items">
-          <a class="launch-item launch-item-name" href="./namedance/Name-Dance.html">
-            <span class="launch-glyph name-glyph" aria-hidden="true">N</span>
-            <span class="launch-info">
-              <strong>Name Dance</strong>
-              <small>名单与随机点名系统</small>
-            </span>
-            <span class="launch-arrow" aria-hidden="true">↗</span>
-          </a>
-
-          <details class="launch-item launch-item-game">
-            <summary>
-              <span class="launch-glyph game-glyph" aria-hidden="true">饭</span>
-              <span class="launch-info">
-                <strong>蹭饭大富翁</strong>
-                <small>毕业旅行互动桌游</small>
-              </span>
-              <span class="launch-arrow details-arrow" aria-hidden="true">＋</span>
-            </summary>
-            <div class="edition-menu">
-              <a href="./cf26/index.html">
-                <span><strong>326 班限定版</strong><small>17 个同学去向</small></span><span>打开 ↗</span>
-              </a>
-              <a href="./cf16/index.html">
-                <span><strong>316 班限定版</strong><small>60 个同学去向</small></span><span>打开 ↗</span>
-              </a>
-            </div>
-          </details>
-
-          <a class="launch-item launch-item-hajimi" href="./hajimi_2048/index.html">
-            <span class="launch-glyph hajimi-glyph" aria-hidden="true">2048</span>
-            <span class="launch-info">
-              <strong>哈基米 2048</strong>
-              <small>轻量益智小游戏</small>
-            </span>
-            <span class="launch-arrow" aria-hidden="true">↗</span>
-          </a>
-
-          <a class="launch-item launch-item-bilibili" href="./bilibili-downloader/bilibili-downloader.html">
-            <span class="launch-glyph bilibili-glyph" aria-hidden="true">B</span>
-            <span class="launch-info">
-              <strong>BiliBili 下载</strong>
-              <small>提取视频直链工具</small>
-            </span>
-            <span class="launch-arrow" aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </div>
-
     </section>
 
-    <section class="opensource-section" id="opensource" tabindex="-1" aria-labelledby="opensource-title">
-      <div class="section-heading reveal">
-        <p class="section-label light-label">开源工程 / OPEN SOURCE</p>
-        <h2 id="opensource-title">从模型桥接到原生桌面。</h2>
-        <p>面向 AI Agent、浏览器自动化与桌面端效率的开源项目。</p>
-      </div>
+    <!-- 2. 开源工程精选（苹果液态玻璃感非对称便当盒网格） -->
+    <section class="section section-alt" id="opensource" tabindex="-1" aria-labelledby="opensource-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">开源工程</p>
+          <h2 id="opensource-title">从模型桥接到原生桌面。</h2>
+          <p class="section-desc">面向 AI Agent、浏览器自动化与桌面效率的开源实践，全部公开于 GitHub。</p>
+        </header>
 
-      <div class="project-list">
-        <article class="project-row reveal">
-          <div class="project-index">AI 插件</div>
-          <div class="project-visual project-visual-dsh" aria-hidden="true">
-            <span class="dsh-bubble dsh-bubble-a"></span>
-            <span class="dsh-bubble dsh-bubble-b"></span>
-            <strong>DSH<br>CHAT</strong>
-            <i>PLUGIN</i>
-          </div>
-          <div class="project-copy">
-            <div class="project-title-line">
-              <h3>dsh-chat-pro</h3>
-              <span class="live-pill oss-pill"><i></i> OPEN SOURCE</span>
-            </div>
-            <p>DeepSeek Harness 插件：用官方网页版界面聊天，支持自由切换 DSH 中已配置的供应商、模型与思考档位。</p>
-            <ul class="project-meta" aria-label="项目特性">
-              <li>JavaScript</li>
-              <li>AI Plugin</li>
-              <li>DeepSeek Harness</li>
-            </ul>
-          </div>
-          <a class="project-open" href="https://github.com/ziui1008/dsh-chat-pro" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 dsh-chat-pro">
-            <span>GitHub</span><b aria-hidden="true">↗</b>
-          </a>
-        </article>
-
-        <article class="project-row reveal">
-          <div class="project-index">浏览器桥</div>
-          <div class="project-visual project-visual-bridge" aria-hidden="true">
-            <span class="bridge-ring"></span>
-            <strong>EDGE<br>BRIDGE</strong>
-            <i>MCP · MV3</i>
-          </div>
-          <div class="project-copy">
-            <div class="project-title-line">
+        <div class="bento-grid">
+          <!-- 主卡：跨两列 -->
+          <article class="bento-card bento-featured reveal" data-spotlight>
+            <div class="bento-body">
+              <div class="card-meta-row">
+                <span class="card-kicker">浏览器桥</span>
+                <span class="status-tag">MIT 开源</span>
+              </div>
               <h3>agent-edge-bridge</h3>
-              <span class="live-pill oss-pill"><i></i> OPEN SOURCE</span>
+              <p>零依赖本地浏览器桥（MCP 服务 + 命令行 + MV3 扩展），直接驱动真实已登录的 Edge 与 Chrome 会话，无黄条干扰。</p>
+              <ul class="tag-list" aria-label="技术标签">
+                <li>JavaScript</li>
+                <li>MCP Server</li>
+                <li>MV3 / CDP</li>
+              </ul>
+              <div class="card-footer">
+                <a class="card-link" href="https://github.com/ziui1008/agent-edge-bridge" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 agent-edge-bridge">
+                  查看仓库 <span aria-hidden="true">↗</span>
+                </a>
+              </div>
             </div>
-            <p>零依赖本地浏览器桥（MCP Server + CLI + MV3 Extension），用于直接控制真实已登录的 Edge 与 Chrome 浏览器。</p>
-            <ul class="project-meta" aria-label="项目特性">
-              <li>JavaScript</li>
-              <li>MCP Server</li>
-              <li>MV3 / CDP</li>
-            </ul>
-          </div>
-          <a class="project-open" href="https://github.com/ziui1008/agent-edge-bridge" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 agent-edge-bridge">
-            <span>GitHub</span><b aria-hidden="true">↗</b>
-          </a>
-        </article>
 
-        <article class="project-row reveal">
-          <div class="project-index">桌面应用</div>
-          <div class="project-visual project-visual-zusic" aria-hidden="true">
-            <span class="zusic-bar zusic-bar-1"></span>
-            <span class="zusic-bar zusic-bar-2"></span>
-            <span class="zusic-bar zusic-bar-3"></span>
-            <span class="zusic-bar zusic-bar-4"></span>
-            <strong>ZUSIC</strong>
-            <i>RUST</i>
-          </div>
-          <div class="project-copy">
-            <div class="project-title-line">
+            <div class="bento-stage stage-bridge" aria-hidden="true">
+              <div class="mock-window mock-terminal">
+                <div class="mock-bar">
+                  <span class="mock-dots"><i class="dot-r"></i><i class="dot-y"></i><i class="dot-g"></i></span>
+                  <span class="mock-title">edge-bridge · 本地会话</span>
+                </div>
+                <div class="mock-screen">
+                  <div class="term-line"><span class="term-prompt">$</span> edge-ctl tabs</div>
+                  <div class="term-out">
+                    <span class="term-dot"></span>
+                    <span>已连接 · Edge MV3</span>
+                    <span class="term-dim">12ms</span>
+                  </div>
+                  <div class="term-line"><span class="term-prompt">$</span> edge-ctl read --snapshot</div>
+                  <div class="term-chips">
+                    <span>零黄条 DOM</span>
+                    <span>增量快照</span>
+                    <span>音频直采</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 次卡 1：Zusic -->
+          <article class="bento-card reveal" data-spotlight>
+            <div class="bento-stage bento-stage-compact stage-zusic" aria-hidden="true">
+              <div class="mock-window mock-player">
+                <div class="mock-bar">
+                  <span class="mock-dots"><i class="dot-r"></i><i class="dot-y"></i><i class="dot-g"></i></span>
+                  <span class="mock-title">Zusic · Rust 原生</span>
+                </div>
+                <div class="mock-player-body">
+                  <div class="mock-search-bar">搜索曲目、歌手或无损源…</div>
+                  <div class="mock-tracks">
+                    <div class="mock-track is-active">
+                      <span class="track-left">
+                        <span class="eq-bars"><i></i><i></i><i></i></span>
+                        <span class="track-name">夜的第七章</span>
+                      </span>
+                      <span class="track-meta">FLAC · 03:48</span>
+                    </div>
+                    <div class="mock-track">
+                      <span class="track-name">晴天 · Live</span>
+                      <span class="track-meta">320K · 04:29</span>
+                    </div>
+                  </div>
+                  <div class="mock-progress"><span class="mock-progress-fill"></span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bento-body">
+              <div class="card-meta-row">
+                <span class="card-kicker">桌面应用</span>
+                <span class="status-tag">MIT 开源</span>
+              </div>
               <h3>Zusic</h3>
-              <span class="live-pill oss-pill"><i></i> OPEN SOURCE</span>
+              <p>基于 Rust（egui / eframe）编写的轻量级原生 Windows 多源音乐搜索与下载应用，单文件开箱即用。</p>
+              <ul class="tag-list" aria-label="技术标签">
+                <li>Rust</li>
+                <li>egui / eframe</li>
+                <li>Windows 原生</li>
+              </ul>
+              <div class="card-footer">
+                <a class="card-link" href="https://github.com/ziui1008/Zusic" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 Zusic">
+                  查看仓库 <span aria-hidden="true">↗</span>
+                </a>
+              </div>
             </div>
-            <p>基于 Rust（egui / eframe）编写的轻量级原生 Windows 桌面多源音乐搜索与下载应用，开箱即用。</p>
-            <ul class="project-meta" aria-label="项目特性">
-              <li>Rust</li>
-              <li>egui / eframe</li>
-              <li>Windows Desktop</li>
-            </ul>
-          </div>
-          <a class="project-open" href="https://github.com/ziui1008/Zusic" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 Zusic">
-            <span>GitHub</span><b aria-hidden="true">↗</b>
-          </a>
-        </article>
-      </div>
-    </section>
+          </article>
 
-    <section class="projects-section" id="projects" tabindex="-1" aria-labelledby="projects-title">
-      <div class="section-heading reveal">
-        <p class="section-label light-label">Web 创意作品 / WEB EXPERIMENTS</p>
-        <h2 id="projects-title">有用，也有趣。</h2>
-        <p>持续迭代中的纯前端数字产品与交互实验。</p>
-      </div>
-
-      <div class="project-list">
-        <article class="project-row reveal" data-accent="blue">
-          <div class="project-index">创意工具</div>
-          <div class="project-visual project-visual-name" aria-hidden="true">
-            <span class="visual-grid"></span>
-            <strong>NAME<br>DANCE</strong>
-            <i>7+</i>
-          </div>
-          <div class="project-copy">
-            <div class="project-title-line">
-              <h3>Name Dance</h3>
-              <span class="live-pill"><i></i> LIVE</span>
+          <!-- 次卡 2：dsh-chat-pro -->
+          <article class="bento-card reveal" data-spotlight>
+            <div class="bento-stage bento-stage-compact stage-dsh" aria-hidden="true">
+              <div class="mock-window mock-chat">
+                <div class="mock-bar">
+                  <span class="mock-dots"><i class="dot-r"></i><i class="dot-y"></i><i class="dot-g"></i></span>
+                  <span class="mock-title">dsh-chat-pro</span>
+                </div>
+                <div class="mock-chat-body">
+                  <div class="mock-model-bar">
+                    <span class="model-pill is-selected">多供应商</span>
+                    <span class="model-pill">模型切换</span>
+                    <span class="model-pill">思考 · 高</span>
+                  </div>
+                  <div class="mock-bubble mock-bubble-user">切换至深度推理模式并对比两版实现</div>
+                  <div class="mock-bubble mock-bubble-ai">已通过 DeepSeek Harness 路由至目标模型，保留官方原生界面体验。</div>
+                </div>
+              </div>
             </div>
-            <p>面向课堂与活动场景的名单、概率与随机抽取系统。包含名单工坊、策略控制、数据统计和多种揭晓特效。</p>
-            <ul class="project-meta" aria-label="项目特性">
-              <li>Roster System</li>
-              <li>Probability</li>
-              <li>Liquid Glass</li>
-            </ul>
-          </div>
-          <a class="project-open" href="./namedance/Name-Dance.html" aria-label="打开 Name Dance">
-            <span>打开项目</span><b aria-hidden="true">↗</b>
-          </a>
-        </article>
 
-        <article class="project-row reveal" data-accent="coral">
-          <div class="project-index">互动桌游</div>
-          <div class="project-visual project-visual-game" aria-hidden="true">
-            <span class="route route-a"></span>
-            <span class="route route-b"></span>
-            <strong>饭</strong>
-            <i>TRIP</i>
-          </div>
-          <div class="project-copy">
-            <div class="project-title-line">
-              <h3>蹭饭大富翁</h3>
-              <span class="live-pill"><i></i> LIVE</span>
+            <div class="bento-body">
+              <div class="card-meta-row">
+                <span class="card-kicker">AI 插件</span>
+                <span class="status-tag">MIT 开源</span>
+              </div>
+              <h3>dsh-chat-pro</h3>
+              <p>DeepSeek Harness 增强插件，复用熟悉的官方网页版对话体验，自由切换已配置的供应商、模型与思考档位。</p>
+              <ul class="tag-list" aria-label="技术标签">
+                <li>JavaScript</li>
+                <li>AI 插件</li>
+                <li>DeepSeek Harness</li>
+              </ul>
+              <div class="card-footer">
+                <a class="card-link" href="https://github.com/ziui1008/dsh-chat-pro" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 dsh-chat-pro">
+                  查看仓库 <span aria-hidden="true">↗</span>
+                </a>
+              </div>
             </div>
-            <p>沿着同学录取地图展开的毕业旅行桌游。掷骰赶路、拜访同学、收集城市印章，用一场游戏保存班级记忆。</p>
-            <ul class="project-meta" aria-label="项目特性">
-              <li>Board Game</li>
-              <li>Class Atlas</li>
-              <li>2 Editions</li>
-            </ul>
-          </div>
-          <div class="project-editions">
-            <a href="./cf26/index.html"><span>326 班版</span><b aria-hidden="true">↗</b></a>
-            <a href="./cf16/index.html"><span>316 班版</span><b aria-hidden="true">↗</b></a>
-          </div>
-        </article>
-
-        <article class="project-row reveal" data-accent="yellow">
-          <div class="project-index">益智游戏</div>
-          <div class="project-visual project-visual-hajimi" aria-hidden="true">
-            <span class="hajimi-orbit orbit-one"></span>
-            <span class="hajimi-orbit orbit-two"></span>
-            <strong>2048</strong>
-            <i>HAJIMI</i>
-          </div>
-          <div class="project-copy">
-            <div class="project-title-line">
-              <h3>哈基米 2048</h3>
-              <span class="live-pill"><i></i> LIVE</span>
-            </div>
-            <p>把熟悉的 2048 规则做成一场轻松的哈基米主题益智游戏，适合随手打开、快速开始。</p>
-            <ul class="project-meta" aria-label="项目特性">
-              <li>Casual Game</li>
-              <li>2048</li>
-              <li>Quick Play</li>
-            </ul>
-          </div>
-          <a class="project-open" href="./hajimi_2048/index.html" aria-label="打开哈基米 2048">
-            <span>开始游戏</span><b aria-hidden="true">↗</b>
-          </a>
-        </article>
-      </div>
-    </section>
-
-    <section class="tools-section" id="tools" tabindex="-1" aria-labelledby="tools-title">
-      <div class="tools-heading reveal">
-        <p class="section-label">常用入口 / TOOLBOX</p>
-        <h2 id="tools-title">打开即用。</h2>
-        <p>把常用能力做成更短的路径。</p>
-      </div>
-
-      <div class="tool-strip reveal">
-        <a class="tool-cell tool-cell-active" href="./namedance/Name-Dance.html">
-          <span class="tool-icon">N</span>
-          <span><strong>Name Dance</strong><small>名单抽取与数据中心</small></span>
-          <b aria-hidden="true">↗</b>
-        </a>
-        <a class="tool-cell tool-cell-hajimi" href="./hajimi_2048/index.html">
-          <span class="tool-icon hajimi-tool-icon">2048</span>
-          <span><strong>哈基米 2048</strong><small>打开即玩的益智游戏</small></span>
-          <b aria-hidden="true">↗</b>
-        </a>
-        <a class="tool-cell tool-cell-bilibili" href="./bilibili-downloader/bilibili-downloader.html">
-          <span class="tool-icon bilibili-tool-icon">B</span>
-          <span><strong>BiliBili 下载</strong><small>提取 B 站视频直链</small></span>
-          <b aria-hidden="true">↗</b>
-        </a>
-        <button class="tool-cell" id="toolSearch" type="button" aria-haspopup="dialog" aria-controls="commandPalette" hidden>
-          <span class="tool-icon search-tool-icon" aria-hidden="true"></span>
-          <span><strong>快速启动</strong><small>搜索当前所有项目</small></span>
-          <b aria-hidden="true">→</b>
-        </button>
-      </div>
-    </section>
-
-    <section class="about-section" id="about" tabindex="-1" aria-labelledby="about-title">
-      <div class="about-mark reveal">
-        <canvas class="logo-canvas about-logo" data-logo="static" width="800" height="800" aria-hidden="true"></canvas>
-      </div>
-      <div class="about-copy reveal">
-        <p class="section-label">关于 / ABOUT THE STUDIO</p>
-        <h2 id="about-title">ZIUI（张子宇） · ZIUI Tech 个人数字工作室。</h2>
-        <p>现就读于山东大学（SDU），坐标青岛。专注 AI Agent、浏览器自动化、Rust 桌面端与有玩心的独立 Web 产品——从真实需求出发，也保留实验与表达的空间。</p>
-        <div class="about-links">
-          <a class="text-link" href="https://github.com/ziui1008" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="https://space.bilibili.com/3537113966446921" target="_blank" rel="noopener noreferrer">B站 ZIUI_Tech <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="https://x.com/ziui1008" target="_blank" rel="noopener noreferrer">X @ziui1008 <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="mailto:ziui1008@163.com">Email <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="https://github.com/ziui1008/ziui1008.github.io" target="_blank" rel="noopener noreferrer">本页源码 <span aria-hidden="true">↗</span></a>
+          </article>
         </div>
       </div>
-      <div class="about-facts reveal">
-        <div><span>CREATOR</span><strong>ZIUI（张子宇）</strong></div>
-        <div><span>BASE</span><strong>Qingdao · SDU</strong></div>
-        <div><span>FOCUS</span><strong>AI Agent / Rust / Web</strong></div>
-        <div><span>LICENSE</span><a href="./LICENSE">MIT 开源 ↗</a></div>
+    </section>
+
+    <!-- 3. Web 创意作品与工具（统一 2×2 玻璃质感卡片阵） -->
+    <section class="section" id="projects" tabindex="-1" aria-labelledby="projects-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">作品与工具</p>
+          <h2 id="projects-title">有用，也有趣。</h2>
+          <p class="section-desc">纯前端构建的独立交互产品与小工具，打开即用，无需安装。</p>
+        </header>
+
+        <div class="app-grid">
+          <a class="app-card reveal" data-spotlight href="./namedance/Name-Dance.html">
+            <div class="app-card-top">
+              <span class="app-glyph" data-tone="blue" aria-hidden="true">N</span>
+              <span class="app-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h3>Name Dance</h3>
+            <p>面向课堂与活动场景的名单与随机抽取系统，内置名单工坊、权重策略、概率预览与数据统计。</p>
+            <div class="app-tags">
+              <span>名单系统</span>
+              <span>概率控制</span>
+            </div>
+          </a>
+
+          <article class="app-card app-card-multi reveal" data-spotlight>
+            <div class="app-card-top">
+              <span class="app-glyph" data-tone="mint" aria-hidden="true">饭</span>
+              <span class="app-badge">双版本</span>
+            </div>
+            <h3>蹭饭大富翁</h3>
+            <p>沿着同学录取地图展开的毕业旅行互动桌游。掷骰赶路、拜访同学、收集城市印章，收藏班级记忆。</p>
+            <div class="edition-pills">
+              <a class="pill-link" href="./cf26/index.html">326 班版（17 人）<span aria-hidden="true">↗</span></a>
+              <a class="pill-link" href="./cf16/index.html">316 班版（60 人）<span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+
+          <a class="app-card reveal" data-spotlight href="./hajimi_2048/index.html">
+            <div class="app-card-top">
+              <span class="app-glyph" data-tone="yellow" aria-hidden="true">2048</span>
+              <span class="app-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h3>哈基米 2048</h3>
+            <p>把经典的 2048 规则做成轻松、触控友好的哈基米主题益智小游戏，随手打开即可开局。</p>
+            <div class="app-tags">
+              <span>益智游戏</span>
+              <span>触控友好</span>
+            </div>
+          </a>
+
+          <a class="app-card reveal" data-spotlight href="./bilibili-downloader/bilibili-downloader.html">
+            <div class="app-card-top">
+              <span class="app-glyph" data-tone="pink" aria-hidden="true">B</span>
+              <span class="app-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h3>BiliBili 下载</h3>
+            <p>纯前端实现的 B 站视频直链提取工具，自动解析 BV 号与分 P 列表，全部处理留在本地浏览器。</p>
+            <div class="app-tags">
+              <span>直链提取</span>
+              <span>纯前端</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 关于工作室 -->
+    <section class="section section-alt" id="about" tabindex="-1" aria-labelledby="about-title">
+      <div class="container">
+        <div class="about-layout">
+          <div class="about-mark glass-lens-card reveal" data-spotlight aria-hidden="true">
+            <span class="glass-sheen"></span>
+            <svg class="about-logo" width="94" height="94" viewBox="0 0 100 100"><use href="#ziui-mark"/></svg>
+          </div>
+
+          <div class="about-copy reveal">
+            <p class="eyebrow">关于工作室</p>
+            <h2 id="about-title">ZIUI（张子宇）</h2>
+            <p class="about-lead">现就读于山东大学（SDU），坐标青岛。长期折腾 AI Agent、浏览器自动化、Rust 桌面端与克制精致的独立 Web 产品——从真实痛点出发，也保留一点玩心。</p>
+            <div class="about-links">
+              <a class="text-link" href="https://github.com/ziui1008" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="https://space.bilibili.com/3537113966446921" target="_blank" rel="noopener noreferrer">B站 ZIUI_Tech <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="https://x.com/ziui1008" target="_blank" rel="noopener noreferrer">X @ziui1008 <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="mailto:ziui1008@163.com">电子邮箱 <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="https://github.com/ziui1008/ziui1008.github.io" target="_blank" rel="noopener noreferrer">本页源码 <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+
+          <dl class="about-facts reveal">
+            <div>
+              <dt>创作者</dt>
+              <dd>ZIUI（张子宇）</dd>
+            </div>
+            <div>
+              <dt>坐标</dt>
+              <dd>青岛 · 山东大学</dd>
+            </div>
+            <div>
+              <dt>技术方向</dt>
+              <dd>AI Agent · Rust · Web</dd>
+            </div>
+            <div>
+              <dt>开源协议</dt>
+              <dd><a href="./LICENSE">MIT 协议 ↗</a></dd>
+            </div>
+          </dl>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div><strong>ZIUI TECH</strong><span>INDEPENDENT DIGITAL STUDIO</span></div>
-    <p>© <span id="currentYear">2026</span> ZIUI Tech</p>
-    <a href="#home">返回顶部 ↑</a>
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>ZIUI Tech</strong>
+        <span>独立数字工作室</span>
+      </div>
+      <p class="footer-copy">© <span id="currentYear">2026</span> ZIUI Tech</p>
+      <a class="footer-top" href="#home">返回顶部 ↑</a>
+    </div>
   </footer>
 
+  <!-- 命令搜索面板（Ctrl / ⌘ K） -->
   <dialog class="command-palette" id="commandPalette" aria-label="搜索项目或工具">
     <div class="command-shell">
       <div class="command-search-row">
-        <span class="search-icon" aria-hidden="true"></span>
-        <input id="commandInput" type="search" autocomplete="off" placeholder="搜索项目或工具" aria-label="搜索项目或工具" aria-controls="commandResults" aria-describedby="searchHint">
-        <button class="command-close" type="button" aria-label="关闭搜索" title="关闭">×</button>
+        <svg class="ui-icon command-search-icon" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M13.8 13.8L17.5 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <input id="commandInput" type="search" autocomplete="off" placeholder="搜索项目、技术栈或工具名称" aria-label="搜索项目或工具" aria-controls="commandResults" aria-describedby="searchHint">
+        <button class="command-close" type="button" aria-label="关闭搜索" title="关闭（Esc）">×</button>
       </div>
       <div class="command-results" id="commandResults">
         <p class="command-label" id="resultCount" role="status" aria-live="polite">8 个项目入口</p>
-        <a href="./namedance/Name-Dance.html" data-search="name dance 名单 点名 工具">
-          <span class="command-icon name-glyph">N</span>
-          <span><strong>Name Dance</strong><small>名单与随机点名系统</small></span>
-          <b>↗</b>
-        </a>
-        <a href="./cf26/index.html" data-search="蹭饭大富翁 326 班 游戏 毕业旅行">
-          <span class="command-icon game-glyph">饭</span>
-          <span><strong>蹭饭大富翁 · 326 班</strong><small>毕业旅行互动桌游</small></span>
-          <b>↗</b>
-        </a>
-        <a href="./cf16/index.html" data-search="蹭饭大富翁 316 班 游戏 毕业旅行">
-          <span class="command-icon game-glyph">饭</span>
-          <span><strong>蹭饭大富翁 · 316 班</strong><small>毕业旅行互动桌游</small></span>
-          <b>↗</b>
-        </a>
-        <a href="./hajimi_2048/index.html" data-search="哈基米 2048 游戏 益智 方块">
-          <span class="command-icon hajimi-glyph">2048</span>
-          <span><strong>哈基米 2048</strong><small>轻量益智小游戏</small></span>
-          <b>↗</b>
-        </a>
-        <a href="./bilibili-downloader/bilibili-downloader.html" data-search="bilibili b站 视频 下载 工具 提取">
-          <span class="command-icon bilibili-glyph">B</span>
-          <span><strong>BiliBili 下载</strong><small>提取 B 站视频直链</small></span>
-          <b>↗</b>
-        </a>
-        <a href="https://github.com/ziui1008/dsh-chat-pro" target="_blank" rel="noopener noreferrer" data-search="dsh-chat-pro deepseek harness ai 插件 模型">
-          <span class="command-icon dsh-glyph">DSH</span>
-          <span><strong>dsh-chat-pro</strong><small>DeepSeek Harness 多供应商聊天插件</small></span>
-          <b>↗</b>
-        </a>
-        <a href="https://github.com/ziui1008/agent-edge-bridge" target="_blank" rel="noopener noreferrer" data-search="agent-edge-bridge edge chrome mcp mv3 cdp 浏览器 自动化">
-          <span class="command-icon bridge-glyph">MCP</span>
+        <a href="https://github.com/ziui1008/agent-edge-bridge" target="_blank" rel="noopener noreferrer" data-search="agent-edge-bridge edge chrome mcp mv3 cdp 浏览器 自动化 开源">
+          <span class="command-icon" data-tone="blue">桥</span>
           <span><strong>agent-edge-bridge</strong><small>零依赖本地 Edge / Chrome 浏览器桥</small></span>
           <b>↗</b>
         </a>
-        <a href="https://github.com/ziui1008/Zusic" target="_blank" rel="noopener noreferrer" data-search="zusic rust egui eframe 音乐 搜索 下载 桌面">
-          <span class="command-icon zusic-glyph">♪</span>
+        <a href="https://github.com/ziui1008/Zusic" target="_blank" rel="noopener noreferrer" data-search="zusic rust egui eframe 音乐 搜索 下载 桌面 开源">
+          <span class="command-icon" data-tone="pink">♪</span>
           <span><strong>Zusic</strong><small>Rust 原生 Windows 多源音乐搜索与下载应用</small></span>
           <b>↗</b>
         </a>
-        <p class="no-results" id="noResults" hidden>没有找到匹配项目。试试「2048」「Rust」「MCP」或「点名」。</p>
+        <a href="https://github.com/ziui1008/dsh-chat-pro" target="_blank" rel="noopener noreferrer" data-search="dsh-chat-pro deepseek harness ai 插件 模型 开源">
+          <span class="command-icon" data-tone="mint">AI</span>
+          <span><strong>dsh-chat-pro</strong><small>DeepSeek Harness 多供应商聊天插件</small></span>
+          <b>↗</b>
+        </a>
+        <a href="./namedance/Name-Dance.html" data-search="name dance 名单 点名 抽签 概率 工具">
+          <span class="command-icon" data-tone="blue">N</span>
+          <span><strong>Name Dance</strong><small>名单与随机点名系统</small></span>
+          <b>↗</b>
+        </a>
+        <a href="./cf26/index.html" data-search="蹭饭大富翁 326 班 游戏 桌游 毕业旅行">
+          <span class="command-icon" data-tone="mint">饭</span>
+          <span><strong>蹭饭大富翁 · 326 班版</strong><small>毕业旅行互动桌游（17 个同学去向）</small></span>
+          <b>↗</b>
+        </a>
+        <a href="./cf16/index.html" data-search="蹭饭大富翁 316 班 游戏 桌游 毕业旅行">
+          <span class="command-icon" data-tone="mint">饭</span>
+          <span><strong>蹭饭大富翁 · 316 班版</strong><small>毕业旅行互动桌游（60 个同学去向）</small></span>
+          <b>↗</b>
+        </a>
+        <a href="./hajimi_2048/index.html" data-search="哈基米 2048 游戏 益智 方块">
+          <span class="command-icon" data-tone="yellow">2048</span>
+          <span><strong>哈基米 2048</strong><small>轻量益智小游戏</small></span>
+          <b>↗</b>
+        </a>
+        <a href="./bilibili-downloader/bilibili-downloader.html" data-search="bilibili b站 视频 下载 工具 提取 直链">
+          <span class="command-icon" data-tone="pink">B</span>
+          <span><strong>BiliBili 下载</strong><small>提取 B 站视频直链</small></span>
+          <b>↗</b>
+        </a>
+        <p class="no-results" id="noResults" hidden>没有找到匹配项目。试试“Rust”“MCP”“点名”或“2048”。</p>
       </div>
       <p class="search-hint" id="searchHint">↑ ↓ 选择 · Enter 打开 · Esc 关闭</p>
     </div>
   </dialog>
-
 </body>
 </html>
